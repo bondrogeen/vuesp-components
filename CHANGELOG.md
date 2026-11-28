@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.0.1 — 2026-11-29
+
+### Fixed
+
+- `ScriptStudioLogs`: bottom corners now follow the card radius — the header is rounded when the log panel is collapsed, and the expanded log area is clipped with the same radius.
+
 ## 6.0.0 — 2026-11-28
 
 ### Added

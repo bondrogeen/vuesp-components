@@ -44,7 +44,10 @@ defineExpose({ open: onOpen });
 
 <template>
   <div ref="logsPanel">
-    <div class="flex flex-wrap items-center justify-between gap-2 bg-gray-dark-40/[0.03] px-3 py-2 dark:bg-black/20">
+    <div
+      class="flex flex-wrap items-center justify-between gap-2 bg-gray-dark-40/[0.03] px-3 py-2 dark:bg-black/20"
+      :class="{ 'rounded-b-xl': !isOpen }"
+    >
       <div class="flex flex-wrap items-center gap-2">
         <VButton
           size="sm"
@@ -127,7 +130,7 @@ defineExpose({ open: onOpen });
       <VTextField v-model="search" size="sm" hide-message :label="$t('scriptStudio.search')" :placeholder="$t('scriptStudio.searchPlaceholder')" />
     </div>
 
-    <div v-if="isOpen" class="relative">
+    <div v-if="isOpen" class="relative overflow-hidden rounded-b-xl">
       <div ref="logEl" class="h-[min(22vh,30rem)] min-h-42 overflow-auto bg-gray-dark-40/[0.05] p-4 font-mono text-xs leading-6 scrollbar dark:bg-black/35" @scroll="onScroll">
         <div v-if="visibleLogs.length === 0" class="flex h-full flex-col items-center justify-center gap-3 text-center text-gray-dark-25 dark:text-gray-light-10">
           <span class="grid size-12 place-items-center rounded-full bg-gray-dark-40/5 text-gray-main dark:bg-white/5">
