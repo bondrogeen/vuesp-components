@@ -33,6 +33,8 @@ export interface IVTextFieldProps {
   disabled?: boolean | number;
   active?: boolean;
   hideMessage?: boolean;
+  rows?: number;
+  mono?: boolean;
 }
 
 export interface IVTextFieldEmits {
