@@ -17,6 +17,7 @@ export interface IVFieldRowProps {
   types: IFieldTypeOption[];
   enabled?: boolean;
   disabled?: boolean;
+  size?: 'sm' | 'md';
 }
 
 export interface IVFieldRowEmits {
@@ -30,6 +31,7 @@ export interface IVFieldListProps {
   types: IFieldTypeOption[];
   draggable?: boolean;
   disabled?: boolean;
+  size?: 'sm' | 'md';
 }
 
 export interface IVFieldListEmits {

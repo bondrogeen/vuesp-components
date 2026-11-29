@@ -110,6 +110,12 @@ const addField = () => {
   fields.value = [...fields.value, { id: fieldSeq, key: `field_${fieldSeq}`, type: 'string', enabled: true }];
 };
 
+const fieldListSize = ref<'sm' | 'md'>('md');
+const fieldListSizeItems: ISegmentedControlItem[] = [
+  { label: 'md', value: 'md' },
+  { label: 'sm', value: 'sm' },
+];
+
 /* Empty state */
 /* Number stepper */
 const stepperMd = ref(42);
@@ -322,23 +328,49 @@ const radioDisabledItems: IVRadioGroupItem[] = [
       </div>
     </KitSection>
 
-    <KitSection title="VFieldList + VFieldRow" description="Список полей: toggle, удаление, смена типа, сортировка и слот add.">
-      <VFieldList
-        :items="fields"
-        :types="fieldTypes"
-        draggable
-        @toggle="onFieldToggle"
-        @remove="onFieldRemove"
-        @update:type="onFieldType"
-        @reorder="onFieldReorder"
-      >
-        <template #add>
-          <VButton color="cyan" variant="outline" size="sm" @click="addField">
-            <VIcon name="add" :size="16" />
-            Добавить поле
-          </VButton>
-        </template>
-      </VFieldList>
+    <KitSection title="VFieldList + VFieldRow" description="Список полей: toggle, удаление, смена типа, сортировка, размеры sm/md и слот type.">
+      <div class="space-y-4">
+        <KitRow label="size">
+          <div class="flex flex-wrap items-center gap-3">
+            <VSegmentedControl v-model="fieldListSize" :items="fieldListSizeItems" size="sm" />
+            <span class="text-xs text-gray-main">value: {{ fieldListSize }}</span>
+          </div>
+        </KitRow>
+
+        <VFieldList
+          :items="fields"
+          :types="fieldTypes"
+          :size="fieldListSize"
+          draggable
+          @toggle="onFieldToggle"
+          @remove="onFieldRemove"
+          @update:type="onFieldType"
+          @reorder="onFieldReorder"
+        >
+          <template #add>
+            <VButton color="cyan" variant="outline" size="sm" @click="addField">
+              <VIcon name="add" :size="16" />
+              Добавить поле
+            </VButton>
+          </template>
+        </VFieldList>
+
+        <KitRow label="слот type">
+          <VFieldList :items="fields.slice(0, 2)" :types="fieldTypes" size="sm" @update:type="onFieldType">
+            <template #type="{ type: currentType, types: typeOptions, size: rowSize, disabled: rowDisabled, onChange: onTypeChange }">
+              <button
+                type="button"
+                :disabled="rowDisabled"
+                class="flex h-9 w-full items-center justify-between rounded-md border border-gray-light-10/70 px-2 text-left transition-colors not-disabled:hover:border-cyan-main/40 disabled:pointer-events-none disabled:opacity-40 dark:border-white/15"
+                @click="onTypeChange(typeOptions[(typeOptions.findIndex((item) => item.value === currentType) + 1) % typeOptions.length])"
+              >
+                <VBadge color="cyan" :size="rowSize">{{ typeOptions.find((item) => item.value === currentType)?.name ?? currentType }}</VBadge>
+                <VIcon name="refresh" :size="14" class="text-gray-main" />
+              </button>
+            </template>
+          </VFieldList>
+        </KitRow>
+      </div>
     </KitSection>
 
     <KitSection title="VEmptyState" description="Пустое состояние с действием и без.">
