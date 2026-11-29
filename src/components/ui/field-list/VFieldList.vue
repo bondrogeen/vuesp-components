@@ -10,10 +10,15 @@
             :types="types"
             :enabled="item.enabled"
             :disabled="disabled"
+            :size="size"
             @toggle="onToggle(item, $event)"
             @remove="onRemove(item)"
             @update:type="onType(item, $event)"
-          />
+          >
+            <template #type="slotProps">
+              <slot name="type" v-bind="slotProps" />
+            </template>
+          </VFieldRow>
         </template>
       </VDragDrop>
 
@@ -27,10 +32,15 @@
           :types="types"
           :enabled="item.enabled"
           :disabled="disabled"
+          :size="size"
           @toggle="onToggle(item, $event)"
           @remove="onRemove(item)"
           @update:type="onType(item, $event)"
-        />
+        >
+          <template #type="slotProps">
+            <slot name="type" v-bind="slotProps" />
+          </template>
+        </VFieldRow>
       </template>
     </template>
 
@@ -50,7 +60,7 @@ import VDragDrop from '@/components/ui/drag-drop/VDragDrop.vue';
 import VEmptyState from '@/components/ui/empty-state/VEmptyState.vue';
 import VFieldRow from '@/components/ui/field-list/VFieldRow.vue';
 
-const { items, types, draggable = false, disabled = false } = defineProps<IVFieldListProps>();
+const { items, types, draggable = false, disabled = false, size = 'md' } = defineProps<IVFieldListProps>();
 
 const emit = defineEmits<IVFieldListEmits>();
 
