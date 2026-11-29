@@ -6,3 +6,5 @@ export { useFocusTrap } from './useFocusTrap';
 export { useSerialConsole } from './useSerialConsole';
 export type { ISerialConsoleSegment, IUseSerialConsoleOptions } from './useSerialConsole';
 export { useScriptStudioLogs } from './useScriptStudioLogs';
+export { useToast, toasts } from '@/components/ui/toast/useToast';
+export type { IToastItem, IToastOptions, TToastVariant } from '@/components/ui/toast/types';
