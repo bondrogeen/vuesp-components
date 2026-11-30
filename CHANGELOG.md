@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.3.0 — 2026-11-30
+
+### Added
+
+- Icons: `share`, `search-plus`, `link`, `instagram`, `x`, `telegram`, `star-fill`, `cross`, `chevron-left`, `chevron-right`, `globe`.
+
 ## 6.0.1 — 2026-11-29
 
 ### Fixed
