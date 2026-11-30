@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, resolveComponent } from 'vue';
-import type { Component } from 'vue';
+import { computed, getCurrentInstance } from 'vue';
 
 import type { TButtonColor, IVButtonEmits, IVButtonProps } from '@/components/ui/button/types';
 import VLoader from '@/components/ui/loader/VLoader.vue';
+
+type TRouterLike = { push: (to: string) => unknown };
 
 const {
   href = '',
@@ -21,18 +22,36 @@ const {
 
 const emit = defineEmits<IVButtonEmits>();
 
-const onClick = (e: Event) => {
-  if (!disabled) emit('click', e);
+const instance = getCurrentInstance();
+const router = instance?.appContext.config.globalProperties.$router as TRouterLike | undefined;
+
+const isExternal = (value: string) => /^[a-z][a-z\d+.-]*:/i.test(value) || value.startsWith('//');
+
+const hrefValue = computed(() => href || to);
+const component = computed(() => (hrefValue.value ? 'a' : 'button'));
+
+const onClick = (e: MouseEvent) => {
+  if (disabled) return;
+
+  if (
+    to &&
+    !href &&
+    router &&
+    !target &&
+    !isExternal(to) &&
+    !e.metaKey &&
+    !e.ctrlKey &&
+    !e.shiftKey &&
+    !e.altKey &&
+    e.button === 0
+  ) {
+    e.preventDefault();
+    void router.push(to);
+  }
+
+  emit('click', e);
 };
 
-const instance = getCurrentInstance();
-const LinkComponent = computed<Component | string | null>(() => {
-  if (!to) return null;
-
-  const app = instance?.appContext;
-  return (app?.components?.NuxtLink as Component | undefined) ?? resolveComponent('RouterLink');
-});
-const component = computed(() => (to ? LinkComponent.value : href ? 'a' : 'button'));
 const nativeType = computed(() => (type === 'submit' || type === 'reset' ? type : 'button'));
 const isIcon = computed(() => type === 'icon');
 
@@ -172,8 +191,7 @@ const getClass = computed(() => {
   <component
     :is="component"
     v-bind="$attrs"
-    :href="href || undefined"
-    :to="to || undefined"
+    :href="hrefValue || undefined"
     :target="target || undefined"
     :type="nativeType"
     :disabled="component === 'button' ? disabled : undefined"
