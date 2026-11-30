@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.2.1 — 2026-11-30
+
+### Fixed
+
+- `VButton`: `to` теперь резолвит `NuxtLink` в Nuxt и `RouterLink` в обычном Vue; устранён `<a>` без `href` в SSR.
+
 ## 6.0.1 — 2026-11-29
 
 ### Fixed
