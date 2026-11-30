@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, resolveComponent } from 'vue';
+import { computed, getCurrentInstance, resolveComponent } from 'vue';
+import type { Component } from 'vue';
 
 import type { TButtonColor, IVButtonEmits, IVButtonProps } from '@/components/ui/button/types';
 import VLoader from '@/components/ui/loader/VLoader.vue';
@@ -24,8 +25,14 @@ const onClick = (e: Event) => {
   if (!disabled) emit('click', e);
 };
 
-const RouterLink = computed(() => (to ? resolveComponent('RouterLink') : null));
-const component = computed(() => (to ? RouterLink.value : href ? 'a' : 'button'));
+const instance = getCurrentInstance();
+const LinkComponent = computed<Component | string | null>(() => {
+  if (!to) return null;
+
+  const app = instance?.appContext;
+  return (app?.components?.NuxtLink as Component | undefined) ?? resolveComponent('RouterLink');
+});
+const component = computed(() => (to ? LinkComponent.value : href ? 'a' : 'button'));
 const nativeType = computed(() => (type === 'submit' || type === 'reset' ? type : 'button'));
 const isIcon = computed(() => type === 'icon');
 
