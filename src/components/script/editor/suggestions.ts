@@ -18,7 +18,6 @@ export const DEFAULT_SUGGESTIONS: ISuggestion[] = [
     detail: 'fade(gpio:number, value:number, time:number) => boolean',
     description: 'Smoothly change a PWM or DAC port value over the given time in milliseconds.',
   },
-  { label: 'http', type: 'func', insert: "http('${0}', '${1}')", detail: 'http(method:string, url:string, count?:number, num?:number, data?:number[]) => status:number' },
   { label: 'on', type: 'func', insert: "on('${event}');\n\nend;", detail: 'event(name: string)' },
   { label: 'wait', type: 'func', insert: 'wait(${1s});', detail: 'wait(10ms | 1s | 1m | 1h)' },
   { label: 'log', type: 'func', insert: "log(${});", detail: 'log(text: string | number)' },
