@@ -32,8 +32,8 @@ const selectName = (items: Array<{ name: string; value: number }>, value: number
           <VTextField size="sm" :error="errors.address" :model-value="String(form.address)" :label="$t('modbus.address')" @update:model-value="form.address = Number($event) || 0" />
           <VTextField v-if="form.sourceKind === 'data'" size="sm" readonly :model-value="typeText" :label="$t('modbus.type')" />
           <VSelect v-else size="sm" :model-value="selectName(typeItems, form.type)" :items="typeItems" :label="$t('modbus.type')" @change="({ value }) => (form.type = value)" />
-          <VTextField size="sm" :error="errors.decimals" :model-value="String(form.decimals)" :label="$t('modbus.decimals')" @update:model-value="form.decimals = Number($event) || 0" />
-          <VTextField size="sm" :error="errors.unit" v-model="form.unit" :label="$t('modbus.unit')" />
+          <VTextField size="sm" :error="errors.decimals" :model-value="String(form.decimals)" :label="'Decimals'" @update:model-value="form.decimals = Number($event) || 0" />
+          <VTextField size="sm" :error="errors.unit" v-model="form.unit" :label="'Unit'" />
         </div>
 
         <div class="mt-3 flex flex-wrap gap-4">
@@ -48,9 +48,9 @@ const selectName = (items: Array<{ name: string; value: number }>, value: number
           </div>
         </VButton>
         <div v-if="advanced" class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <VTextField size="sm" :error="errors.id" v-model="form.id" :label="$t('modbus.id')" />
-          <VTextField size="sm" :model-value="String(form.scale)" :label="$t('modbus.scale')" @update:model-value="form.scale = Number($event) || 1" />
-          <VTextField size="sm" :model-value="String(form.offset)" :label="$t('modbus.offset')" @update:model-value="form.offset = Number($event) || 0" />
+          <VTextField size="sm" :error="errors.id" v-model="form.id" :label="'ID'" />
+          <VTextField size="sm" :model-value="String(form.scale)" :label="'Scale'" @update:model-value="form.scale = Number($event) || 1" />
+          <VTextField size="sm" :model-value="String(form.offset)" :label="'Offset'" @update:model-value="form.offset = Number($event) || 0" />
         </div>
 
         <p v-if="errors.source || errors.address || errors.name || errors.id" class="mt-2 text-xs text-red-600 dark:text-red-400">

@@ -32,7 +32,7 @@
         <div class="mt-0.5 font-medium">{{ details.access }}</div>
       </div>
       <div v-if="details.hex">
-        <div class="text-xs text-gray-dark-25 dark:text-gray-light-10">{{ $t('modbus.hex') }}</div>
+        <div class="text-xs text-gray-dark-25 dark:text-gray-light-10">{{ 'Hex' }}</div>
         <div class="mt-0.5 break-all font-mono text-xs font-medium">{{ details.hex }}</div>
       </div>
       <div v-if="details.source">

@@ -18,7 +18,7 @@ const selectName = (items: Array<{ name: string; value: number }>, value: number
     <form class="flex max-h-[70dvh] min-h-0 flex-col gap-4 xl:max-h-[calc(100dvh-27rem)]" @submit.prevent="emit('save')" @keydown.esc.stop="emit('close')">
       <div class="flex-1">
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <VTextField size="sm" :error="errors.id" v-model="form.id" :label="$t('modbus.id')" />
+          <VTextField size="sm" :error="errors.id" v-model="form.id" :label="'ID'" />
           <VTextField size="sm" :error="errors.name" v-model="form.name" :label="$t('name')" />
           <VSelect
             size="sm"
@@ -36,8 +36,8 @@ const selectName = (items: Array<{ name: string; value: number }>, value: number
             @change="({ value }) => (form.point = value)"
           />
           <VTextField size="sm" readonly v-model="form.source" :label="$t('modbus.source')" />
-          <VTextField size="sm" :error="errors.unit" v-model="form.unit" :label="$t('modbus.unit')" />
-          <VTextField size="sm" :error="errors.decimals" :model-value="String(form.decimals)" :label="$t('modbus.decimals')" @update:model-value="form.decimals = Number($event) || 0" />
+          <VTextField size="sm" :error="errors.unit" v-model="form.unit" :label="'Unit'" />
+          <VTextField size="sm" :error="errors.decimals" :model-value="String(form.decimals)" :label="'Decimals'" @update:model-value="form.decimals = Number($event) || 0" />
         </div>
 
         <p v-if="errors.point" class="text-xs text-red-600 dark:text-red-400">{{ errors.point }}</p>

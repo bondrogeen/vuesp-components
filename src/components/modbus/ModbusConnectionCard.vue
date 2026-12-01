@@ -53,7 +53,7 @@ const emit = defineEmits<IModbusConnectionCardEmits>();
           <VSelect size="sm" hide-message :model-value="roleName" :items="roles" :disabled="isConnected" :label="$t('modbus.role')" @change="emit('role', $event)" />
         </div>
         <div class="w-28 shrink-0">
-          <VSelect size="sm" hide-message :model-value="baudName" :items="bauds" :disabled="isConnected" :label="$t('modbus.baud')" @change="emit('baud', $event)" />
+          <VSelect size="sm" hide-message :model-value="baudName" :items="bauds" :disabled="isConnected" :label="'Baud rate'" @change="emit('baud', $event)" />
         </div>
         <VButton size="sm" :color="isConnected ? 'red' : 'blue'" :variant="isConnected ? 'outline' : 'solid'" @click="emit('toggle-connection')">
           {{ isConnected ? $t('modbus.disconnect') : $t('modbus.connect') }}
@@ -63,8 +63,8 @@ const emit = defineEmits<IModbusConnectionCardEmits>();
           size="sm"
           :variant="isSettingsOpen ? 'soft' : 'ghost'"
           color="gray"
-          :title="$t('modbus.settings')"
-          :aria-label="$t('modbus.settings')"
+          :title="'Address, baud, role, errors'"
+          :aria-label="'Address, baud, role, errors'"
           @click="emit('toggle-settings')"
         >
           <VIcon name="settings" :size="17" />
@@ -75,7 +75,7 @@ const emit = defineEmits<IModbusConnectionCardEmits>();
     <div v-if="isSettingsOpen" class="border-b border-gray-light-10/70 px-3 py-3 dark:border-white/10">
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <VSelect size="sm" hide-message :model-value="parityName" :items="parities" :disabled="isConnected" :label="$t('modbus.parity')" @change="emit('parity', $event)" />
-        <VSelect size="sm" hide-message :model-value="stopBitsName" :items="stopBits" :disabled="isConnected" :label="$t('modbus.stopBits')" @change="emit('stop-bits', $event)" />
+        <VSelect size="sm" hide-message :model-value="stopBitsName" :items="stopBits" :disabled="isConnected" :label="'Stop bits'" @change="emit('stop-bits', $event)" />
         <VTextField
           v-if="form.role !== 2"
           size="sm"
@@ -90,7 +90,7 @@ const emit = defineEmits<IModbusConnectionCardEmits>();
           hide-message
           :model-value="String(form.txPin)"
           :disabled="isConnected"
-          :label="$t('modbus.txPin')"
+          :label="'TX pin'"
           @update:model-value="emit('pin', 'tx', String($event))"
         />
         <VTextField
@@ -98,7 +98,7 @@ const emit = defineEmits<IModbusConnectionCardEmits>();
           hide-message
           :model-value="String(form.rxPin)"
           :disabled="isConnected"
-          :label="$t('modbus.rxPin')"
+          :label="'RX pin'"
           @update:model-value="emit('pin', 'rx', String($event))"
         />
         <VTextField
@@ -106,7 +106,7 @@ const emit = defineEmits<IModbusConnectionCardEmits>();
           hide-message
           :model-value="String(form.dePin)"
           :disabled="isConnected"
-          :label="$t('modbus.dePin')"
+          :label="'DE pin'"
           @update:model-value="emit('pin', 'de', String($event))"
         />
       </div>

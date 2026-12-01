@@ -32,7 +32,7 @@ const emit = defineEmits<IScriptStudioActionBarEmits>();
     </div>
 
     <span class="font-mono text-xs text-gray-dark-25 dark:text-gray-main">
-      {{ lineCount }} {{ $t('scriptStudio.lines') }} · {{ byteCount }} {{ $t('scriptStudio.bytes') }} · {{ $t('scriptStudio.stack') }}
+      {{ lineCount }} {{ $t('scriptStudio.lines') }} · {{ byteCount }} {{ $t('scriptStudio.bytes') }} · {{ 'stack' }}
       {{ stackMax ?? '—' }}
     </span>
   </div>

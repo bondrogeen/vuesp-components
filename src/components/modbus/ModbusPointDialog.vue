@@ -48,18 +48,18 @@ const setFlag = (flag: number, value: boolean) => {
       <div class="flex-1">
         <template v-if="pointTab === 0">
           <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            <VTextField size="sm" :error="errors.id" v-model="form.id" :label="$t('modbus.id')" />
+            <VTextField size="sm" :error="errors.id" v-model="form.id" :label="'ID'" />
             <VTextField size="sm" :error="errors.name" v-model="form.name" :label="$t('name')" />
             <VSelect size="sm" :model-value="selectName(deviceItems, form.device)" :items="deviceItems" :label="$t('modbus.device')" @change="({ value }) => (form.device = value)" />
-            <VSelect size="sm" :model-value="selectName(fcItems, form.fc)" :items="fcItems" :label="$t('modbus.fc')" @change="({ value }) => (form.fc = value)" />
+            <VSelect size="sm" :model-value="selectName(fcItems, form.fc)" :items="fcItems" :label="'FC'" @change="({ value }) => (form.fc = value)" />
             <VTextField size="sm" :error="errors.address" :model-value="String(form.address)" :label="$t('modbus.address')" @update:model-value="form.address = Number($event) || 0" />
             <VSelect size="sm" :model-value="selectName(typeItems, form.type)" :items="typeItems" :label="$t('modbus.type')" @change="({ value }) => { form.type = value; emit('update:type', value); }" />
             <VSelect size="sm" :model-value="selectName(varItems, form.var)" :items="varItems" :label="$t('modbus.variable')" @change="({ value }) => (form.var = value)" />
             <VTextField size="sm" :error="errors.registers" :model-value="String(form.registers)" :label="$t('modbus.registers')" @update:model-value="form.registers = Number($event) || 0" />
-            <VTextField size="sm" :error="errors.decimals" :model-value="String(form.decimals)" :label="$t('modbus.decimals')" @update:model-value="form.decimals = Number($event) || 0" />
-            <VTextField size="sm" :model-value="String(form.scale)" :label="$t('modbus.scale')" @update:model-value="form.scale = Number($event) || 1" />
-            <VTextField size="sm" :model-value="String(form.offset)" :label="$t('modbus.offset')" @update:model-value="form.offset = Number($event) || 0" />
-            <VTextField size="sm" :error="errors.unit" v-model="form.unit" :label="$t('modbus.unit')" />
+            <VTextField size="sm" :error="errors.decimals" :model-value="String(form.decimals)" :label="'Decimals'" @update:model-value="form.decimals = Number($event) || 0" />
+            <VTextField size="sm" :model-value="String(form.scale)" :label="'Scale'" @update:model-value="form.scale = Number($event) || 1" />
+            <VTextField size="sm" :model-value="String(form.offset)" :label="'Offset'" @update:model-value="form.offset = Number($event) || 0" />
+            <VTextField size="sm" :error="errors.unit" v-model="form.unit" :label="'Unit'" />
           </div>
 
           <div class="flex flex-wrap gap-4">

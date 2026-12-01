@@ -18,7 +18,7 @@ const selectName = (value: number) => enabledItems.find((item) => item.value ===
     <form class="flex max-h-[70dvh] min-h-0 flex-col gap-4 xl:max-h-[calc(100dvh-27rem)]" @submit.prevent="emit('save')" @keydown.esc.stop="emit('close')">
       <div class="flex-1">
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          <VTextField size="sm" :error="errors.id" v-model="form.id" :label="$t('modbus.id')" />
+          <VTextField size="sm" :error="errors.id" v-model="form.id" :label="'ID'" />
           <VTextField size="sm" :error="errors.name" v-model="form.name" :label="$t('name')" />
           <VTextField size="sm" :error="errors.address" :model-value="String(form.address)" :label="$t('modbus.address')" @update:model-value="form.address = Number($event) || 0" />
           <VSelect size="sm" :model-value="selectName(form.enabled)" :items="enabledItems" :label="$t('modbus.enabled')" @change="({ value }) => (form.enabled = value)" />

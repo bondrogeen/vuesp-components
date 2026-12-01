@@ -68,10 +68,10 @@ defineExpose({ open: onOpen });
 
         <div class="flex h-8 items-center gap-1 rounded-md ring-1 ring-inset ring-gray-light-10/70 dark:ring-white/10">
           <VButton size="sm" :variant="mode === 'text' ? 'soft' : 'ghost'" :color="mode === 'text' ? 'blue' : 'gray'" @click="mode = 'text'">
-            {{ $t('scriptStudio.textMode') }}
+            {{ 'TEXT' }}
           </VButton>
           <VButton size="sm" :variant="mode === 'hex' ? 'soft' : 'ghost'" :color="mode === 'hex' ? 'blue' : 'gray'" @click="mode = 'hex'">
-            {{ $t('scriptStudio.hexMode') }}
+            {{ 'HEX' }}
           </VButton>
         </div>
 

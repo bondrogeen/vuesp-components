@@ -44,7 +44,7 @@ const getFirmware = computed(() => firmware.join('.'));
 
 const links = computed(() => {
   const arr = [];
-  if (pkg?.homepage) arr.push({ name: 'homepage', href: pkg.homepage });
+  if (pkg?.homepage) arr.push({ name: 'Homepage', href: pkg.homepage });
   if (pkg?.repository?.url) arr.push({ name: 'repository', href: pkg.repository.url });
   if (pkg?.bugs?.url) arr.push({ name: 'bugs', href: pkg.bugs.url });
   if (pkg?.author) arr.push({ name: 'author', href: `mailto:${pkg?.author}` });

@@ -19,7 +19,7 @@ const store = computed(() => [
 
 const date = computed(() => [
   { name: 'uptime', value: secToTime(time.value) },
-  { name: 'id', value: `${id.toString(16)} (${id})` },
+  { name: 'ID', value: `${id.toString(16)} (${id})` },
   { name: 'firmware', value: getFirmware.value },
   { name: 'version', value: pkg?.version },
 ]);

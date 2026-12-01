@@ -39,7 +39,7 @@ const onCopy = async () => {
           :color="tab === 'hex' ? 'blue' : 'gray'"
           @click="tab = 'hex'"
         >
-          {{ $t('scriptStudio.hex') }}
+          {{ 'HEX' }}
         </VButton>
       </div>
       <VButton

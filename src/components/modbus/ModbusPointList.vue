@@ -12,7 +12,7 @@ const emit = defineEmits<IModbusPointListEmits>();
 <template>
   <div class="mt-6 flex items-center justify-between gap-4">
     <h4 class="text-sm font-semibold">
-      {{ $t('modbus.masterPoints') }}
+      {{ 'Master points' }}
       <span class="ml-1 text-xs font-normal text-gray-dark-25 dark:text-gray-light-10">{{ countLabel }}</span>
     </h4>
     <VButton size="sm" type="icon" variant="outline" :disabled="isDisabled || !canAdd" :title="$t('modbus.addPoint')" :aria-label="$t('modbus.addPoint')" @click="emit('add')">

@@ -11,7 +11,7 @@ const emit = defineEmits<IModbusSlaveListEmits>();
 <template>
   <div class="mt-6 flex items-center justify-between gap-4">
     <h4 class="text-sm font-semibold">
-      {{ $t('modbus.slaveValues') }}
+      {{ 'Slave values' }}
       <span class="ml-1 text-xs font-normal text-gray-dark-25 dark:text-gray-light-10">{{ countLabel }}</span>
     </h4>
     <VButton size="sm" type="icon" variant="outline" :disabled="isDisabled || !canAdd" :title="$t('modbus.addSlaveValue')" :aria-label="$t('modbus.addSlaveValue')" @click="emit('add')">
