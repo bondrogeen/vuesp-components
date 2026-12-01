@@ -16,7 +16,7 @@ const getValueLocale = (local: string) => locales.find((i) => i.value === local)
     <div class="flex-auto text-gray-dark-25 dark:text-gray-light-10 mb-2">{{ $t('selectLang') }}</div>
 
     <div class="md:max-w-50">
-      <v-select :model-value="getValueLocale(locale)" :label="$t('lang')" :items="locales" @change="onLocale" />
+      <v-select :model-value="getValueLocale(locale)" hide-message :label="$t('lang')" :items="locales" @change="onLocale" />
     </div>
   </div>
 
