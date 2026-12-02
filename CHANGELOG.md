@@ -1,5 +1,13 @@
 # Changelog
 
+## 6.2.6 — 2026-12-03
+
+### Changed
+
+- `ModbusPointDialog`: устаревший селект `Variable` заменён на числовое поле `Local` (адрес точки в банке) с подсказкой диапазона и выводом ошибки `errors.local`.
+- `IModbusPointModel`: удалено поле `var`, добавлено `local`.
+- `IModbusPointDialogProps`: `varItems` заменён на `localMin` и `localMax`.
+
 ## 6.2.2 — 2026-11-30
 
 ### Fixed

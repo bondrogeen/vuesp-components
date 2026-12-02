@@ -16,6 +16,7 @@ export interface IModbusPointModel {
   name: string;
   fc: number;
   address: number;
+  local: number;
   type: number;
   flags: number;
   registers: number;
@@ -23,7 +24,6 @@ export interface IModbusPointModel {
   scale: number;
   offset: number;
   unit: string;
-  var: number;
 }
 
 export interface IModbusVarModel {
@@ -290,7 +290,8 @@ export interface IModbusPointDialogProps {
   deviceItems: IListItem<number>[];
   fcItems: IListItem<number>[];
   typeItems: IListItem<number>[];
-  varItems: IListItem<number>[];
+  localMin: number;
+  localMax: number;
   pointTabs: Array<{ title: string }>;
   pointTab: number;
   testAutoCrc: boolean;

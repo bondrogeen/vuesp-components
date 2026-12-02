@@ -14,7 +14,8 @@ const {
   deviceItems,
   fcItems,
   typeItems,
-  varItems,
+  localMin,
+  localMax,
   pointTabs,
   pointTab,
   testAutoCrc,
@@ -54,7 +55,14 @@ const setFlag = (flag: number, value: boolean) => {
             <VSelect size="sm" :model-value="selectName(fcItems, form.fc)" :items="fcItems" :label="'FC'" @change="({ value }) => (form.fc = value)" />
             <VTextField size="sm" :error="errors.address" :model-value="String(form.address)" :label="$t('modbus.address')" @update:model-value="form.address = Number($event) || 0" />
             <VSelect size="sm" :model-value="selectName(typeItems, form.type)" :items="typeItems" :label="$t('modbus.type')" @change="({ value }) => { form.type = value; emit('update:type', value); }" />
-            <VSelect size="sm" :model-value="selectName(varItems, form.var)" :items="varItems" :label="$t('modbus.variable')" @change="({ value }) => (form.var = value)" />
+            <VTextField
+              size="sm"
+              :error="errors.local"
+              :message="`${localMin}–${localMax}`"
+              :model-value="String(form.local)"
+              :label="$t('modbus.local')"
+              @update:model-value="form.local = Number($event) || 0"
+            />
             <VTextField size="sm" :error="errors.registers" :model-value="String(form.registers)" :label="$t('modbus.registers')" @update:model-value="form.registers = Number($event) || 0" />
             <VTextField size="sm" :error="errors.decimals" :model-value="String(form.decimals)" :label="'Decimals'" @update:model-value="form.decimals = Number($event) || 0" />
             <VTextField size="sm" :model-value="String(form.scale)" :label="'Scale'" @update:model-value="form.scale = Number($event) || 1" />
@@ -68,7 +76,7 @@ const setFlag = (flag: number, value: boolean) => {
             <VCheckbox :model-value="Boolean(form.flags & 1)" @update:model-value="setFlag(1, Boolean($event))">{{ $t('modbus.wordLittle') }}</VCheckbox>
           </div>
 
-          <p v-if="errors.device || errors.var" class="text-xs text-red-600 dark:text-red-400">{{ errors.device || errors.var }}</p>
+          <p v-if="errors.device" class="text-xs text-red-600 dark:text-red-400">{{ errors.device }}</p>
         </template>
 
         <template v-else>
