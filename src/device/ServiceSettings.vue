@@ -381,7 +381,7 @@ const onUpdate = (name: string, files: FormData) => {
       <BlockDiagnostics :context="context" />
     </VCard>
 
-    <Teleport to="#device-slot">
+    <Teleport v-if="!context.inlineMenu" to="#device-slot">
       <VSelect :items="listMenu" @change="onMenu">
         <template #activator="{ on }">
           <VButton type="icon" @click="on.click">
@@ -390,6 +390,15 @@ const onUpdate = (name: string, files: FormData) => {
         </template>
       </VSelect>
     </Teleport>
+    <div v-else class="flex justify-end">
+      <VSelect :items="listMenu" @change="onMenu">
+        <template #activator="{ on }">
+          <VButton size="sm" @click="on.click">
+            {{ t('save') }}
+          </VButton>
+        </template>
+      </VSelect>
+    </div>
 
     <VDialog v-if="isDialog" :title="t('scan')" @close="onClose">
       <BlockScan :t="t" :items="scanList" @select="onSelectSsid" @scan="onScan" />

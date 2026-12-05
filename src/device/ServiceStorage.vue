@@ -172,7 +172,7 @@ send('FILES', { command: CMD.GET, name: fullPath.value });
       </div>
     </VCard>
 
-    <Teleport to="#device-slot">
+    <Teleport v-if="!context.inlineMenu" to="#device-slot">
       <VSelect :items="mainMenu" @change="onEventService">
         <template #activator="{ on }">
           <VButton type="icon" @click="on.click">
@@ -181,5 +181,14 @@ send('FILES', { command: CMD.GET, name: fullPath.value });
         </template>
       </VSelect>
     </Teleport>
+    <div v-else class="flex justify-end">
+      <VSelect :items="mainMenu" @change="onEventService">
+        <template #activator="{ on }">
+          <VButton size="sm" @click="on.click">
+            {{ t('fb') }}
+          </VButton>
+        </template>
+      </VSelect>
+    </div>
   </div>
 </template>

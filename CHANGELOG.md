@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.3.5 — 2026-12-05
+
+### Added
+
+- `inlineMenu` for `ServiceSettings` and `ServiceStorage`, so hosts without a
+  shared `#device-slot` target can render the actions inline.
+
 ## 6.3.4 — 2026-12-05
 
 ### Added

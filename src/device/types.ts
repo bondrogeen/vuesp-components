@@ -142,6 +142,7 @@ export interface IDeviceServiceContext {
   locales?: string[];
   setLocale?: (locale: string) => void;
   storageKey?: string;
+  inlineMenu?: boolean;
   files?: IDeviceFilesApi;
   settings?: ISettings;
   features?: IDeviceServiceFeatures;
