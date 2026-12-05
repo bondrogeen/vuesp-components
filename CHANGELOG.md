@@ -1,5 +1,19 @@
 # Changelog
 
+## 6.3.0 — 2026-12-05
+
+### Added
+
+- `vuesp-components/device`: shared device service pages and transport-agnostic context.
+- `ServiceGPIO` with the common `IDeviceServiceContext` contract.
+- `ServiceSerial` built on the shared `SerialConsole`.
+- `IPort`, `ISerialPort`, `IDeviceEnums`, `IDeviceServiceContext` and related types.
+
+### Changed
+
+- GPIO and serial service pages are now reusable by `vuesp` (direct WebSocket)
+  and `vuesp-hub` (Socket.IO) without duplicating the page logic.
+
 ## 6.2.6 — 2026-12-03
 
 ### Changed
