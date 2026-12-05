@@ -39,6 +39,8 @@ export default defineConfig(() => ({
         components: path.resolve(__dirname, 'src/components/index.ts'),
         dashboard: path.resolve(__dirname, 'src/dashboard/index.ts'),
         device: path.resolve(__dirname, 'src/device/index.ts'),
+        script: path.resolve(__dirname, 'src/script/index.ts'),
+        'script/core': path.resolve(__dirname, 'src/script/core/index.ts'),
         plugins: path.resolve(__dirname, 'src/plugins/index.ts'),
         composables: path.resolve(__dirname, 'src/composables/index.ts'),
         helpers: path.resolve(__dirname, 'src/helpers/index.ts'),

@@ -1,5 +1,13 @@
 # Changelog
 
+## 6.3.4 — 2026-12-05
+
+### Added
+
+- `vuesp-components/script/core`: bytecode compiler/decompiler/disassembler with a
+  host-provided manifest via `configureScriptCore`.
+- `vuesp-components/script`: shared `BytecodeEditor` and script studio helpers.
+
 ## 6.3.3 — 2026-12-05
 
 ### Added

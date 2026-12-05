@@ -4,12 +4,13 @@ import VButton from '@/components/ui/button/VButton.vue';
 import VDialog from '@/components/ui/dialog/VDialog.vue';
 import VTextField from '@/components/ui/text-field/VTextField.vue';
 
-import { useI18n } from '@/composables/useI18n';
+import { useOptionalI18n } from '@/composables/useOptionalI18n';
 import { isValidScriptName } from '@/components/script/helpers';
 import type { IScriptRenameDialogEmits, IScriptRenameDialogProps } from './types';
 
-const { $t } = useI18n();
-const { name, isBusy } = defineProps<IScriptRenameDialogProps>();
+const props = defineProps<IScriptRenameDialogProps>();
+const translate = useOptionalI18n(props.t);
+const { name, isBusy } = props;
 const emit = defineEmits<IScriptRenameDialogEmits>();
 
 const value = ref(name);
@@ -22,20 +23,20 @@ const onSave = () => {
 </script>
 
 <template>
-  <VDialog size="sm" :title="$t('scriptStudio.editName')" @close="emit('close')">
+  <VDialog size="sm" :title="translate('scriptStudio.editName')" @close="emit('close')">
     <VTextField
       v-model="value"
       size="sm"
-      :label="$t('scriptStudio.id')"
-      :message="$t('scriptStudio.nameHint')"
+      :label="translate('scriptStudio.id')"
+      :message="translate('scriptStudio.nameHint')"
       @enter="onSave"
     />
     <div class="mt-5 flex justify-end gap-2">
       <VButton size="sm" variant="outline" color="gray" @click="emit('close')">
-        {{ $t('scriptStudio.cancel') }}
+        {{ translate('scriptStudio.cancel') }}
       </VButton>
       <VButton size="sm" color="blue" variant="solid" :disabled="isBusy || !isNameValid" @click="onSave">
-        {{ $t('save') }}
+        {{ translate('save') }}
       </VButton>
     </div>
   </VDialog>

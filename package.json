@@ -1,5 +1,5 @@
 {
-  "version": "6.3.3",
+  "version": "6.3.4",
   "name": "vuesp-components",
   "type": "module",
   "main": "./dist/index.es.js",
@@ -57,7 +57,17 @@
     "./theme.css": {
       "default": "./dist/theme.css"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./script/core": {
+      "types": "./dist/script/core/index.d.ts",
+      "import": "./dist/script/core/index.es.js",
+      "default": "./dist/script/core/index.es.js"
+    },
+    "./script": {
+      "types": "./dist/script/index.d.ts",
+      "import": "./dist/script/index.es.js",
+      "default": "./dist/script/index.es.js"
+    }
   },
   "description": "vuesp-components",
   "sideEffects": [

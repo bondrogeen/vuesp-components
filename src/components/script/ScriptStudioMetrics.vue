@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import type { IScriptStudioMetricsProps } from './types';
 
-const { metrics } = defineProps<IScriptStudioMetricsProps>();
+import { toRefs } from 'vue';
+const props = defineProps<IScriptStudioMetricsProps>();
+const { metrics } = toRefs(props);
 </script>
 
 <template>

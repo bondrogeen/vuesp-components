@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, toRefs, useTemplateRef, watch } from 'vue';
 import VButton from '@/components/ui/button/VButton.vue';
 import VIcon from '@/components/ui/icon/VIcon.vue';
 
-import { useI18n } from '@/composables/useI18n';
+import { useOptionalI18n } from '@/composables/useOptionalI18n';
 import { getScriptStatusMeta, getToneDotClass, isScriptActive } from '@/components/script/helpers';
 import type { IScriptListItem } from '@/components/script/types';
 import type { IScriptStudioTabsEmits, IScriptStudioTabsProps } from './types';
@@ -11,31 +11,32 @@ import type { IScriptStudioTabsEmits, IScriptStudioTabsProps } from './types';
 const ACTIVE_TAB_CLASS = 'cursor-default border-gray-light-10/70 bg-gray-dark-40/[0.05] text-gray-dark-40 dark:border-white/10 dark:bg-black/35 dark:text-white';
 const IDLE_TAB_CLASS = 'cursor-pointer border-transparent bg-transparent text-gray-dark-30 hover:bg-black/5 dark:border-transparent dark:bg-gray-dark-40 dark:text-white/60 dark:hover:bg-white/5';
 
-const { $t } = useI18n();
-const { scripts, activeName, draftName, isBusy, isDirty, maxScripts, ranName } = defineProps<IScriptStudioTabsProps>();
+const props = defineProps<IScriptStudioTabsProps>();
+const translate = useOptionalI18n(props.t);
+const { scripts, activeName, draftName, isBusy, isDirty, maxScripts, ranName } = toRefs(props);
 const emit = defineEmits<IScriptStudioTabsEmits>();
 
 const container = useTemplateRef<HTMLDivElement>('container');
-const canCreate = computed(() => scripts.length < maxScripts);
+const canCreate = computed(() => scripts.value.length < maxScripts.value);
 
-const statusByScript = computed(() => new Map(scripts.map((script) => [script.name, getScriptStatusMeta(script, $t)])));
-const isUnsaved = (scriptName: string): boolean => isDirty && scriptName === activeName;
+const statusByScript = computed(() => new Map(scripts.value.map((script) => [script.name, getScriptStatusMeta(script, translate)])));
+const isUnsaved = (scriptName: string): boolean => isDirty.value && scriptName === activeName.value;
 const getTabTone = (script: IScriptListItem) =>
   isUnsaved(script.name) ? 'amber' : statusByScript.value.get(script.name)?.tone ?? 'gray';
 const getTabTitle = (script: IScriptListItem) =>
   isUnsaved(script.name)
-    ? $t('scriptStudio.unsaved')
+    ? translate('scriptStudio.unsaved')
     : statusByScript.value.get(script.name)?.label ?? '';
 const isCompletedFlash = (script: IScriptListItem): boolean =>
-  ranName === script.name && !isScriptActive(script.state);
+  ranName.value === script.name && !isScriptActive(script.state);
 
-const getTabClass = (scriptName: string): string => (scriptName === activeName ? ACTIVE_TAB_CLASS : IDLE_TAB_CLASS);
+const getTabClass = (scriptName: string): string => (scriptName === activeName.value ? ACTIVE_TAB_CLASS : IDLE_TAB_CLASS);
 
 const scrollToActive = () => {
   void nextTick(() => {
     const element = container.value;
     if (!element) return;
-    const active = element.querySelector<HTMLElement>(`[id="tab-${activeName}"]`);
+    const active = element.querySelector<HTMLElement>(`[id="tab-${activeName.value}"]`);
     if (!active) return;
     const left = active.offsetLeft;
     const right = left + active.offsetWidth;
@@ -58,7 +59,7 @@ const onWheel = (event: WheelEvent) => {
   element.scrollLeft = Math.max(0, Math.min(maxScroll, element.scrollLeft + event.deltaY));
 };
 
-watch([() => activeName, () => scripts.length], scrollToActive, { immediate: true });
+watch([activeName, () => scripts.value.length], scrollToActive, { immediate: true });
 
 defineExpose({ scrollToActive });
 </script>
@@ -70,8 +71,8 @@ defineExpose({ scrollToActive });
       variant="soft"
       color="gray"
       :disabled="!canCreate"
-      :title="canCreate ? $t('scriptStudio.newScript') : $t('scriptStudio.scriptsLimit')"
-      :aria-label="canCreate ? $t('scriptStudio.newScript') : $t('scriptStudio.scriptsLimit')"
+      :title="canCreate ? translate('scriptStudio.newScript') : translate('scriptStudio.scriptsLimit')"
+      :aria-label="canCreate ? translate('scriptStudio.newScript') : translate('scriptStudio.scriptsLimit')"
       class="mx-1 mb-1"
       @click="emit('create')"
     >
@@ -102,8 +103,8 @@ defineExpose({ scrollToActive });
             color="gray"
             class="rounded p-0.5 opacity-70 transition hover:opacity-100 disabled:opacity-40"
             :disabled="isBusy"
-            :title="isCompletedFlash(script) ? $t('scriptStudio.stateCompleted') : isScriptActive(script.state) ? $t('scriptStudio.stop') : $t('scriptStudio.run')"
-            :aria-label="isCompletedFlash(script) ? $t('scriptStudio.stateCompleted') : isScriptActive(script.state) ? $t('scriptStudio.stop') : $t('scriptStudio.run')"
+            :title="isCompletedFlash(script) ? translate('scriptStudio.stateCompleted') : isScriptActive(script.state) ? translate('scriptStudio.stop') : translate('scriptStudio.run')"
+            :aria-label="isCompletedFlash(script) ? translate('scriptStudio.stateCompleted') : isScriptActive(script.state) ? translate('scriptStudio.stop') : translate('scriptStudio.run')"
             @click.stop="emit('toggle-run', script)"
           >
             <VIcon
@@ -117,8 +118,8 @@ defineExpose({ scrollToActive });
             variant="ghost"
             color="red"
             class="rounded p-0.5 opacity-70 transition hover:bg-red-main/10 hover:opacity-100"
-            :title="$t('scriptStudio.delete')"
-            :aria-label="$t('scriptStudio.delete')"
+            :title="translate('scriptStudio.delete')"
+            :aria-label="translate('scriptStudio.delete')"
             @click.stop="emit('remove', script.name)"
           >
             <VIcon name="trash" :size="14" />
@@ -135,7 +136,7 @@ defineExpose({ scrollToActive });
         </div>
 
         <span v-if="scripts.length === 0 && !draftName" class="px-3 py-1 text-xs text-gray-dark-30 dark:text-white/60">
-          {{ $t('noScripts') }}
+          {{ translate('noScripts') }}
         </span>
       </div>
     </div>

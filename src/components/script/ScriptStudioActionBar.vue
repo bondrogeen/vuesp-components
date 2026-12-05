@@ -1,12 +1,14 @@
 <script setup lang="ts">
+import { toRefs } from 'vue';
 import VButton from '@/components/ui/button/VButton.vue';
 import VIcon from '@/components/ui/icon/VIcon.vue';
 
-import { useI18n } from '@/composables/useI18n';
+import { useOptionalI18n } from '@/composables/useOptionalI18n';
 import type { IScriptStudioActionBarEmits, IScriptStudioActionBarProps } from './types';
 
-const { $t } = useI18n();
-const { lineCount, byteCount, stackMax } = defineProps<IScriptStudioActionBarProps>();
+const props = defineProps<IScriptStudioActionBarProps>();
+const translate = useOptionalI18n(props.t);
+const { lineCount, byteCount, stackMax } = toRefs(props);
 const emit = defineEmits<IScriptStudioActionBarEmits>();
 </script>
 
@@ -15,7 +17,7 @@ const emit = defineEmits<IScriptStudioActionBarEmits>();
     <div class="flex flex-wrap items-center gap-2">
       <VButton size="sm" variant="soft" color="gray" @click="emit('details')">
         <VIcon name="list-check" :size="14" />
-        {{ $t('scriptStudio.details') }}
+        {{ translate('scriptStudio.details') }}
       </VButton>
       <VButton
         size="sm"
@@ -24,15 +26,15 @@ const emit = defineEmits<IScriptStudioActionBarEmits>();
         href="https://docs.vuesp.ru/vuesp/scripts/"
         target="_blank"
         rel="noreferrer"
-        :title="$t('scriptStudio.scriptDocs')"
-        :aria-label="$t('scriptStudio.scriptDocs')"
+        :title="translate('scriptStudio.scriptDocs')"
+        :aria-label="translate('scriptStudio.scriptDocs')"
       >
         <VIcon name="book" :size="14" />
       </VButton>
     </div>
 
     <span class="font-mono text-xs text-gray-dark-25 dark:text-gray-main">
-      {{ lineCount }} {{ $t('scriptStudio.lines') }} · {{ byteCount }} {{ $t('scriptStudio.bytes') }} · {{ 'stack' }}
+      {{ lineCount }} {{ translate('scriptStudio.lines') }} · {{ byteCount }} {{ translate('scriptStudio.bytes') }} · {{ translate('scriptStudio.stack') }}
       {{ stackMax ?? '—' }}
     </span>
   </div>

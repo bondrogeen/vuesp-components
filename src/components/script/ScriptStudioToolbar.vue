@@ -6,11 +6,11 @@ import VIcon from '@/components/ui/icon/VIcon.vue';
 import VList from '@/components/ui/list/VList.vue';
 import type { IListItem } from '@/types';
 
-import { useI18n } from '@/composables/useI18n';
+import { useOptionalI18n } from '@/composables/useOptionalI18n';
 import type { IScriptStudioToolbarEmits, IScriptStudioToolbarProps } from './types';
 
-const { $t } = useI18n();
-const { name, isBusy, isVmAvailable, isSettingsOpen, isDownloadAvailable, isDirty } = defineProps<IScriptStudioToolbarProps>();
+const props = defineProps<IScriptStudioToolbarProps>();
+const translate = useOptionalI18n(props.t);
 const emit = defineEmits<IScriptStudioToolbarEmits>();
 
 type TMenuAction = 'reload' | 'import' | 'download' | 'stop-all';
@@ -21,13 +21,13 @@ interface IMenuEntry extends IListItem<TMenuAction> {
 
 const menuItems = computed<IMenuEntry[]>(() => {
   const items: IMenuEntry[] = [
-    { name: $t('scriptStudio.reloaded'), value: 'reload', icon: 'refresh' },
-    { name: $t('scriptStudio.import'), value: 'import', icon: 'upload' },
+    { name: translate('scriptStudio.reloaded'), value: 'reload', icon: 'refresh' },
+    { name: translate('scriptStudio.import'), value: 'import', icon: 'upload' },
   ];
-  if (isDownloadAvailable) {
-    items.push({ name: $t('scriptStudio.download'), value: 'download', icon: 'download' });
+  if (props.isDownloadAvailable) {
+    items.push({ name: translate('scriptStudio.download'), value: 'download', icon: 'download' });
   }
-  items.push({ name: $t('scriptStudio.stopAll'), value: 'stop-all', icon: 'stop-circle' });
+  items.push({ name: translate('scriptStudio.stopAll'), value: 'stop-all', icon: 'stop-circle' });
   return items;
 });
 
@@ -43,28 +43,28 @@ const onMenu = (item: IMenuEntry, hide: (event: Event) => void) => {
 
 <template>
   <div class="flex flex-wrap items-center gap-3 border-b border-gray-light-10/70 px-3 py-2.5 dark:border-white/10">
-    <VButton type="icon" size="sm" variant="ghost" color="gray" :title="$t('scriptStudio.editName')" :aria-label="$t('scriptStudio.editName')" @click="emit('rename')">
+    <VButton type="icon" size="sm" variant="ghost" color="gray" :title="translate('scriptStudio.editName')" :aria-label="translate('scriptStudio.editName')" @click="emit('rename')">
       <VIcon name="edit" :size="16" />
     </VButton>
-    <span class="w-44 truncate font-mono text-sm font-medium" :title="name">{{ name }}</span>
+    <span class="w-44 truncate font-mono text-sm font-medium" :title="props.name">{{ props.name }}</span>
 
     <div class="ml-auto flex flex-wrap items-center gap-2">
-      <span v-if="!isVmAvailable" class="rounded bg-red-main/10 px-2 py-0.5 text-xs text-red-main" :title="$t('scriptStudio.vmUnavailableHint')">
-        {{ $t('scriptStudio.vmUnavailable') }}
+      <span v-if="!props.isVmAvailable" class="rounded bg-red-main/10 px-2 py-0.5 text-xs text-red-main" :title="translate('scriptStudio.vmUnavailableHint')">
+        {{ translate('scriptStudio.vmUnavailable') }}
       </span>
 
-      <VButton size="sm" color="blue" variant="soft" :disabled="isBusy || !isVmAvailable || !isDirty" :title="isDirty ? $t('save') : $t('scriptStudio.noChanges')" :aria-label="isDirty ? $t('save') : $t('scriptStudio.noChanges')" @click="emit('save')">
+      <VButton size="sm" color="blue" variant="soft" :disabled="props.isBusy || !props.isVmAvailable || !props.isDirty" :title="props.isDirty ? translate('save') : translate('scriptStudio.noChanges')" :aria-label="props.isDirty ? translate('save') : translate('scriptStudio.noChanges')" @click="emit('save')">
         <VIcon name="save" :size="14" />
-        {{ $t('save') }}
+        {{ translate('save') }}
       </VButton>
 
       <VButton
         type="icon"
         size="sm"
-        :variant="isSettingsOpen ? 'soft' : 'ghost'"
+        :variant="props.isSettingsOpen ? 'soft' : 'ghost'"
         color="gray"
-        :title="$t('scriptStudio.settings')"
-        :aria-label="$t('scriptStudio.settings')"
+        :title="translate('scriptStudio.settings')"
+        :aria-label="translate('scriptStudio.settings')"
         @click="emit('toggle-settings')"
       >
         <VIcon name="settings" :size="17" />
@@ -72,7 +72,7 @@ const onMenu = (item: IMenuEntry, hide: (event: Event) => void) => {
 
       <VDropdown right="0">
         <template #activator="{ on }">
-          <VButton type="icon" size="sm" variant="ghost" color="gray" :disabled="isBusy" :title="$t('scriptStudio.more')" :aria-label="$t('scriptStudio.more')" @click="on.click">
+          <VButton type="icon" size="sm" variant="ghost" color="gray" :disabled="props.isBusy" :title="translate('scriptStudio.more')" :aria-label="translate('scriptStudio.more')" @click="on.click">
             <VIcon name="more" :size="16" />
           </VButton>
         </template>

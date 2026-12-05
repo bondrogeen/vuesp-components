@@ -1,28 +1,30 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { toRefs } from 'vue';
 import VButton from '@/components/ui/button/VButton.vue';
 import VDialog from '@/components/ui/dialog/VDialog.vue';
 import VIcon from '@/components/ui/icon/VIcon.vue';
 
-import { useI18n } from '@/composables/useI18n';
+import { useOptionalI18n } from '@/composables/useOptionalI18n';
 import { copyText } from '@/components/script/helpers';
 import type { IScriptDetailsDialogEmits, IScriptDetailsDialogProps } from './types';
 
 type TDetailsTab = 'disasm' | 'hex';
 
-const { $t } = useI18n();
-const { disassembly, hex } = defineProps<IScriptDetailsDialogProps>();
+const props = defineProps<IScriptDetailsDialogProps>();
+const translate = useOptionalI18n(props.t);
+const { disassembly, hex } = toRefs(props);
 const emit = defineEmits<IScriptDetailsDialogEmits>();
 
 const tab = ref<TDetailsTab>('disasm');
 
 const onCopy = async () => {
-  if (hex) await copyText(hex);
+  if (hex.value) await copyText(hex.value);
 };
 </script>
 
 <template>
-  <VDialog size="lg" :title="$t('scriptStudio.details')" @close="emit('close')">
+  <VDialog size="lg" :title="translate('scriptStudio.details')" @close="emit('close')">
     <div class="flex flex-wrap items-center gap-2 pb-2">
       <div class="flex h-8 items-center gap-1 rounded-md ring-1 ring-inset ring-gray-light-10/70 dark:ring-white/10">
         <VButton
@@ -31,7 +33,7 @@ const onCopy = async () => {
           :color="tab === 'disasm' ? 'blue' : 'gray'"
           @click="tab = 'disasm'"
         >
-          {{ $t('scriptStudio.disassembly') }}
+          {{ translate('scriptStudio.disassembly') }}
         </VButton>
         <VButton
           size="sm"
@@ -52,7 +54,7 @@ const onCopy = async () => {
         @click="onCopy"
       >
         <VIcon name="copy" :size="14" />
-        {{ $t('scriptStudio.copy') }}
+        {{ translate('scriptStudio.copy') }}
       </VButton>
     </div>
 

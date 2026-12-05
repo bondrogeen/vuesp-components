@@ -1,3 +1,4 @@
+import type { TI18nGet } from '@/plugins/i18n/types';
 import type { IListItem } from '@/types';
 
 export interface IModbusDeviceModel {
@@ -171,6 +172,7 @@ export interface IModbusConnectionCardEmits {
 }
 
 export interface IModbusProfileToolbarProps {
+  t?: TI18nGet;
   isDirty: boolean;
   isLoading: boolean;
   isSending: TModbusProfileAction | null;

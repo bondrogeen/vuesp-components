@@ -1,3 +1,5 @@
+import type { TI18nGet } from '@/plugins/i18n/types';
+
 export interface ISuggestion {
   label: string;
   type: 'word' | 'func' | 'var' | 'event';
@@ -38,6 +40,7 @@ export interface IScriptLog {
 }
 
 export interface IScriptStudioToolbarProps {
+  t?: TI18nGet;
   name: string;
   isBusy: boolean;
   isVmAvailable: boolean;
@@ -57,10 +60,12 @@ export interface IScriptStudioToolbarEmits {
 }
 
 export interface IScriptStudioMetricsProps {
+  t?: TI18nGet;
   metrics: IRuntimeMetric[];
 }
 
 export interface IScriptStudioActionBarProps {
+  t?: TI18nGet;
   logsCount: number;
   lineCount: number;
   byteCount: number;
@@ -73,6 +78,7 @@ export interface IScriptStudioActionBarEmits {
 }
 
 export interface IScriptStudioTabsProps {
+  t?: TI18nGet;
   scripts: IScriptListItem[];
   activeName: string;
   draftName: string | null;
@@ -90,6 +96,7 @@ export interface IScriptStudioTabsEmits {
 }
 
 export interface IScriptStudioLogsProps {
+  t?: TI18nGet;
   name: string;
   logs: IScriptLog[];
 }
@@ -100,6 +107,7 @@ export interface IScriptStudioLogsEmits {
 }
 
 export interface IScriptDetailsDialogProps {
+  t?: TI18nGet;
   disassembly: string;
   hex: string;
 }
@@ -109,6 +117,7 @@ export interface IScriptDetailsDialogEmits {
 }
 
 export interface IScriptDeleteDialogProps {
+  t?: TI18nGet;
   name: string;
   isBusy: boolean;
 }
@@ -119,6 +128,7 @@ export interface IScriptDeleteDialogEmits {
 }
 
 export interface IScriptRenameDialogProps {
+  t?: TI18nGet;
   name: string;
   isBusy: boolean;
 }
@@ -132,4 +142,8 @@ export interface IScriptDiscardDialogEmits {
   save: [];
   discard: [];
   cancel: [];
+}
+
+export interface IScriptDiscardDialogProps {
+  t?: TI18nGet;
 }

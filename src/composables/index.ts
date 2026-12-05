@@ -1,6 +1,7 @@
 export { useForm } from './useForms';
 export { useDialog } from './useDialog';
 export { useI18n } from './useI18n';
+export { useOptionalI18n } from './useOptionalI18n';
 export { useSwipeDown } from './useSwipeDown';
 export { useFocusTrap } from './useFocusTrap';
 export { useSerialConsole } from './useSerialConsole';

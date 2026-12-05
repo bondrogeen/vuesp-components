@@ -4,13 +4,13 @@ import VButton from '@/components/ui/button/VButton.vue';
 import VIcon from '@/components/ui/icon/VIcon.vue';
 import VTextField from '@/components/ui/text-field/VTextField.vue';
 
-import { useI18n } from '@/composables/useI18n';
+import { useOptionalI18n } from '@/composables/useOptionalI18n';
 import { useScriptStudioLogs } from '@/composables/useScriptStudioLogs';
 import type { IScriptStudioLogsEmits, IScriptStudioLogsProps } from './types';
 
-const { name, logs } = defineProps<IScriptStudioLogsProps>();
+const props = defineProps<IScriptStudioLogsProps>();
+const translate = useOptionalI18n(props.t);
 const emit = defineEmits<IScriptStudioLogsEmits>();
-const { $t } = useI18n();
 
 const {
   liveLogs,
@@ -35,7 +35,7 @@ const {
   onCopy,
   onDownload,
   getLogText,
-} = useScriptStudioLogs(() => name, toRef(() => logs), () => emit('clear'));
+} = useScriptStudioLogs(() => props.name, toRef(() => props.logs), () => emit('clear'));
 
 watch(count, (value) => emit('update:count', value), { immediate: true });
 
@@ -53,14 +53,14 @@ defineExpose({ open: onOpen });
           size="sm"
           variant="ghost"
           color="gray"
-          :title="hasUnread ? $t('scriptStudio.newLogs') : undefined"
+          :title="hasUnread ? translate('scriptStudio.newLogs') : undefined"
           @click="onToggleOpen"
         >
           <span v-if="hasUnread" :key="pulseSeq" class="inline-flex text-cyan-main animate-shake">
             <VIcon name="code" :size="14" />
           </span>
           <VIcon v-else name="code" :size="14" />
-          <span>{{ $t('logs') }}</span>
+          <span>{{ translate('logs') }}</span>
           <VIcon name="chevron-down" :size="14" class="transition" :class="{ 'rotate-180': isOpen }" />
         </VButton>
 
@@ -75,9 +75,9 @@ defineExpose({ open: onOpen });
           </VButton>
         </div>
 
-        <span class="text-xs text-gray-dark-25 dark:text-gray-main">{{ visibleLogs.length }}/{{ liveLogs.length }} {{ $t('scriptStudio.lines') }}</span>
+        <span class="text-xs text-gray-dark-25 dark:text-gray-main">{{ visibleLogs.length }}/{{ liveLogs.length }} {{ translate('scriptStudio.lines') }}</span>
         <span v-if="isPaused" class="text-xs font-medium text-amber-main">
-          {{ $t('scriptStudio.paused') }}
+          {{ translate('scriptStudio.paused') }}
         </span>
       </div>
 
@@ -87,16 +87,16 @@ defineExpose({ open: onOpen });
           size="sm"
           :variant="isPaused ? 'soft' : 'ghost'"
           :color="isPaused ? 'amber' : 'gray'"
-          :title="isPaused ? $t('scriptStudio.resume') : $t('scriptStudio.pause')"
-          :aria-label="isPaused ? $t('scriptStudio.resume') : $t('scriptStudio.pause')"
+          :title="isPaused ? translate('scriptStudio.resume') : translate('scriptStudio.pause')"
+          :aria-label="isPaused ? translate('scriptStudio.resume') : translate('scriptStudio.pause')"
           @click="onTogglePause"
         >
           <VIcon :name="isPaused ? 'play-circle' : 'stop-circle'" :size="16" />
         </VButton>
-        <VButton type="icon" size="sm" :variant="isSearchOpen ? 'soft' : 'ghost'" color="gray" :title="$t('scriptStudio.search')" :aria-label="$t('scriptStudio.search')" @click="onToggleSearch">
+        <VButton type="icon" size="sm" :variant="isSearchOpen ? 'soft' : 'ghost'" color="gray" :title="translate('scriptStudio.search')" :aria-label="translate('scriptStudio.search')" @click="onToggleSearch">
           <VIcon name="search" :size="16" />
         </VButton>
-        <VButton type="icon" size="sm" variant="ghost" color="gray" :disabled="liveLogs.length === 0" :title="$t('scriptStudio.clear')" :aria-label="$t('scriptStudio.clear')" @click="onClear">
+        <VButton type="icon" size="sm" variant="ghost" color="gray" :disabled="liveLogs.length === 0" :title="translate('scriptStudio.clear')" :aria-label="translate('scriptStudio.clear')" @click="onClear">
           <VIcon name="eraser" :size="16" />
         </VButton>
         <VButton
@@ -105,8 +105,8 @@ defineExpose({ open: onOpen });
           variant="ghost"
           color="gray"
           :disabled="visibleLogs.length === 0"
-          :title="isCopied ? $t('scriptStudio.copied') : $t('scriptStudio.copy')"
-          :aria-label="$t('scriptStudio.copy')"
+          :title="isCopied ? translate('scriptStudio.copied') : translate('scriptStudio.copy')"
+          :aria-label="translate('scriptStudio.copy')"
           @click="onCopy"
         >
           <VIcon :name="isCopied ? 'check' : 'copy'" :size="16" :class="{ 'text-green-main': isCopied }" />
@@ -117,8 +117,8 @@ defineExpose({ open: onOpen });
           variant="ghost"
           color="gray"
           :disabled="visibleLogs.length === 0"
-          :title="$t('scriptStudio.downloadLog')"
-          :aria-label="$t('scriptStudio.downloadLog')"
+          :title="translate('scriptStudio.downloadLog')"
+          :aria-label="translate('scriptStudio.downloadLog')"
           @click="onDownload"
         >
           <VIcon name="download" :size="16" />
@@ -127,7 +127,7 @@ defineExpose({ open: onOpen });
     </div>
 
     <div v-if="isSearchOpen" class="border-b border-gray-light-10/70 px-3 py-2 dark:border-white/10">
-      <VTextField v-model="search" size="sm" hide-message :label="$t('scriptStudio.search')" :placeholder="$t('scriptStudio.searchPlaceholder')" />
+      <VTextField v-model="search" size="sm" hide-message :label="translate('scriptStudio.search')" :placeholder="translate('scriptStudio.searchPlaceholder')" />
     </div>
 
     <div v-if="isOpen" class="relative overflow-hidden rounded-b-xl">
@@ -136,7 +136,7 @@ defineExpose({ open: onOpen });
           <span class="grid size-12 place-items-center rounded-full bg-gray-dark-40/5 text-gray-main dark:bg-white/5">
             <VIcon name="code" :size="24" />
           </span>
-          <p>{{ search ? $t('scriptStudio.noMatches') : $t('scriptStudio.logEmpty') }}</p>
+          <p>{{ search ? translate('scriptStudio.noMatches') : translate('scriptStudio.logEmpty') }}</p>
         </div>
         <div v-for="(log, index) in visibleLogs" :key="index" class="break-all">
           <span class="mr-2 text-gray-dark-25 dark:text-gray-main">{{ log.time }}</span>
@@ -148,7 +148,7 @@ defineExpose({ open: onOpen });
       <div v-if="!isAutoScroll && visibleLogs.length > 0" class="absolute bottom-3 right-3 z-10 flex">
         <VButton size="sm" color="blue" variant="soft" class="flex" @click="onFollow">
           <VIcon name="chevron-down" :size="14" />
-          {{ $t('scriptStudio.follow') }}
+          {{ translate('scriptStudio.follow') }}
         </VButton>
       </div>
     </div>
