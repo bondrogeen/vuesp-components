@@ -53,6 +53,13 @@ export interface IDeviceDialogRequest {
   callback?: () => void;
 }
 
+export interface IFileEntry {
+  name: string;
+  size: number;
+  isDir?: number;
+  isFile?: number;
+}
+
 export interface IDeviceFilesApi {
   upload(files: FileList | null, path: string): Promise<boolean>;
   remove(path: string): Promise<boolean>;
@@ -83,4 +90,10 @@ export interface IServiceGPIOProps {
 
 export interface IServiceSerialProps {
   context: IDeviceServiceContext & { storageKey?: string };
+}
+
+export interface IServiceStorageProps {
+  context: IDeviceServiceContext & {
+    onFiles: (listener: (file: IFileEntry) => void) => () => void;
+  };
 }

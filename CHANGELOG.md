@@ -1,5 +1,13 @@
 # Changelog
 
+## 6.3.1 — 2026-12-05
+
+### Added
+
+- `ServiceStorage`: shared device file manager with upload, download, delete and
+  format actions. The host supplies `IDeviceFilesApi` and a file-event stream.
+- `IFileEntry`, `IDeviceFilesApi`, `IServiceStorageProps`.
+
 ## 6.3.0 — 2026-12-05
 
 ### Added
