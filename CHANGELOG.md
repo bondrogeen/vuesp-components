@@ -1,5 +1,13 @@
 # Changelog
 
+## 6.3.3 — 2026-12-05
+
+### Added
+
+- `ServiceModbus`: shared Modbus RTU page with host-provided map, struct codec,
+  protocol enums and message stream.
+- `IModbusServiceContext`, `IModbusMap`, `modbusFrame` helpers.
+
 ## 6.3.2 — 2026-12-05
 
 ### Added
