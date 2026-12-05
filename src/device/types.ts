@@ -40,15 +40,71 @@ export interface ISerialPort {
   tx: number[];
 }
 
+export interface ISettings {
+  wifiDhcp: number;
+  wifiMode: number;
+  authMode: number;
+  version: number;
+  device: number;
+  discovery: number;
+  discoveryInterval: number;
+  discoveryPort: number;
+  wifiIp: number[];
+  wifiSubnet: number[];
+  wifiGateway: number[];
+  wifiDns: number[];
+  wifiSsid: string;
+  wifiPass: string;
+  authLogin: string;
+  authPass: string;
+  ethEnabled: number;
+  ethDhcp: number;
+  ethIp: number[];
+  ethSubnet: number[];
+  ethGateway: number[];
+  ethDns: number[];
+}
+
+export interface IDeviceServiceFeatures {
+  ethernet?: boolean;
+  discovery?: boolean;
+}
+
+export interface IDeviceInfo {
+  firmware?: number[];
+  freeHeap?: number;
+  minFreeHeap?: number;
+  maxBlock?: number;
+  stackFree?: number;
+  loopLastUs?: number;
+  loopP95Us?: number;
+  loopMaxUs?: number;
+  loopCount?: number;
+  fragmentation?: number;
+  clients?: number;
+  scripts?: number;
+  peers?: number;
+  wifi?: number;
+  ethernet?: number;
+  ethSpeed?: number;
+  ethIp?: number[];
+  totalBytes?: number;
+  usedBytes?: number;
+  name?: string;
+  uptime?: number;
+}
+
 export interface IDeviceServiceState {
   ports: Record<string, IPort>;
   serialport?: ISerialPort;
-  info?: Record<string, unknown>;
+  info?: IDeviceInfo;
+  settings?: ISettings;
   [key: string]: unknown;
 }
 
 export interface IDeviceDialogRequest {
   value: boolean;
+  title?: string;
   message?: string;
   callback?: () => void;
 }
@@ -58,6 +114,11 @@ export interface IFileEntry {
   size: number;
   isDir?: number;
   isFile?: number;
+}
+
+export interface IScanResult {
+  ssid?: string;
+  [key: string]: unknown;
 }
 
 export interface IDeviceFilesApi {
@@ -78,8 +139,15 @@ export interface IDeviceServiceContext {
   send: (key: string, data?: Record<string, unknown>) => void;
   t: (key: string, params?: Record<string, string | number>) => string;
   locale?: 'ru' | 'en';
+  locales?: string[];
+  setLocale?: (locale: string) => void;
   storageKey?: string;
   files?: IDeviceFilesApi;
+  settings?: ISettings;
+  features?: IDeviceServiceFeatures;
+  onFlash?: (body: FormData) => Promise<unknown>;
+  onShowInfo?: () => void;
+  onMessages?: (listener: (key: string, data?: unknown) => void) => () => void;
   onDialog?: (request: IDeviceDialogRequest) => void;
   onRestore?: (path: string) => Promise<unknown>;
 }
@@ -95,5 +163,15 @@ export interface IServiceSerialProps {
 export interface IServiceStorageProps {
   context: IDeviceServiceContext & {
     onFiles: (listener: (file: IFileEntry) => void) => () => void;
+  };
+}
+
+export interface IServiceSettingsProps {
+  context: IDeviceServiceContext & {
+    settings: ISettings;
+    main: IDeviceServiceState;
+    features: IDeviceServiceFeatures;
+    locales: string[];
+    setLocale: (locale: string) => void;
   };
 }

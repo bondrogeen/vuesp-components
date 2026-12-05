@@ -1,5 +1,15 @@
 # Changelog
 
+## 6.3.2 — 2026-12-05
+
+### Added
+
+- `ServiceSettings`: shared Wi-Fi/Ethernet/security/discovery/update/system
+  settings page.
+- `BlockDiagnostics`: shared diagnostics panel.
+- `ISettings`, `IDeviceServiceFeatures`, `IScanResult`, `IServiceSettingsProps`,
+  message subscription contract for service pages.
+
 ## 6.3.1 — 2026-12-05
 
 ### Added

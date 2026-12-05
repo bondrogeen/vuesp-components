@@ -1,12 +1,18 @@
 <script setup lang="ts">
-import type { IBlockUpdateEmits } from './types';
+import type { IBlockUpdateEmits, IBlockUpdateProps } from './types';
 
-import { reactive } from 'vue';
+import { inject, reactive } from 'vue';
 import { toByte } from '@/helpers';
 
+import VButton from '@/components/ui/button/VButton.vue';
 import VFile from '@/components/ui/file/VFile.vue';
+import type { II18nInstance } from '@/plugins/i18n/types';
 
+const props = defineProps<IBlockUpdateProps>();
 const emit = defineEmits<IBlockUpdateEmits>();
+
+const i18n = inject<II18nInstance | null>('i18n', null);
+const t = (key: string): string => props.t?.(key) ?? i18n?.$t(key) ?? key;
 
 interface IFiles {
   firmware: FileList | null;
@@ -50,7 +56,7 @@ const onUpdate = (name: string, files: FileList | null) => {
         </div>
       </VFile>
 
-      <v-button class="min-w-24" color="blue" :disabled="Boolean(!file)" @click="onUpdate(`${key}.bin`, file)">{{ $t('btnUpdate') }}</v-button>
+      <VButton class="min-w-24" color="blue" :disabled="Boolean(!file)" @click="onUpdate(`${key}.bin`, file)">{{ t('btnUpdate') }}</VButton>
     </div>
   </div>
 </template>

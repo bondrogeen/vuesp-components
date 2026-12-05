@@ -1,3 +1,5 @@
+import type { TI18nGet } from '@/plugins/i18n/types';
+
 export interface IScanItem {
   id?: number;
   ssid?: string;
@@ -10,6 +12,7 @@ export interface IScanItem {
 
 export interface IBlockScanProps {
   items?: IScanItem[];
+  t?: TI18nGet;
 }
 
 export interface IBlockScanEmit {
