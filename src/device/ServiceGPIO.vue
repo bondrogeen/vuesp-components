@@ -6,15 +6,18 @@ import VButton from '@/components/ui/button/VButton.vue';
 import VCard from '@/components/ui/card/VCard.vue';
 import VDropdown from '@/components/ui/dropdown/VDropdown.vue';
 import VEmptyState from '@/components/ui/empty-state/VEmptyState.vue';
+import VExpandableList from '@/components/ui/expandable-list/VExpandableList.vue';
 import VIcon from '@/components/ui/icon/VIcon.vue';
 import VList from '@/components/ui/list/VList.vue';
-import type { IPort } from './types';
-import type { IServiceGPIOProps } from './types';
+import type { IGpioInput, IPort, IServiceGPIOProps } from './types';
 import type { IGpioMenuEntry } from './gpio/types';
-import { getPortRole } from './gpio/helpers';
+import { getPortRole, hasPortSettings } from './gpio/helpers';
+import GpioInputRow from './gpio/GpioInputRow.vue';
+import GpioInputSettings from './gpio/GpioInputSettings.vue';
 import GpioPortRow from './gpio/GpioPortRow.vue';
+import GpioPortSettings from './gpio/GpioPortSettings.vue';
 
-const { context } = defineProps<IServiceGPIOProps>();
+const { context, inputs = [], onInputMode } = defineProps<IServiceGPIOProps>();
 
 const PATH_GPIO = '/tmp/gpio.bin';
 
@@ -29,6 +32,7 @@ const listMenu: IGpioMenuEntry[] = context.onRestore
   : [];
 
 const expandedGpio = ref<number | null>(null);
+const expandedInput = ref<number | null>(null);
 const isDirty = ref(false);
 
 const ports = computed(() => Object.values(context.main.ports ?? {}).sort((a, b) => a.gpio - b.gpio));
@@ -36,10 +40,6 @@ const activePorts = computed(() => ports.value.filter((port) => !port.disabled))
 const servicePorts = computed(() => ports.value.filter((port) => Boolean(port.disabled)));
 
 const totalLabel = computed(() => t('gpio.ports', { count: ports.value.length }));
-
-const onToggle = (gpio: number) => {
-  expandedGpio.value = expandedGpio.value === gpio ? null : gpio;
-};
 
 const sendValue = (port: IPort, value: number) => send('PORT', { ...port, command: CMD.SET, value });
 const pendingValue = ref<{ port: IPort; value: number } | null>(null);
@@ -88,6 +88,8 @@ const onMode = (port: IPort, value: number) => updatePort(port, { mode: value })
 const onInterrupt = (port: IPort, value: number) => updatePort(port, { interrupt: value });
 
 const onIsButton = (port: IPort, value: boolean) => updatePort(port, { isButton: value ? 1 : 0 });
+
+const onInputButton = (input: IGpioInput, value: boolean) => onInputMode?.(input, value);
 
 const onReboot = () => send('REBOOT');
 
@@ -166,42 +168,95 @@ const onMenu = (item: IGpioMenuEntry, hide: (event: Event) => void) => {
         </div>
       </div>
 
-      <GpioPortRow
-        :t="t"
-        v-for="port in activePorts"
-        :key="port.gpio"
-        :port="port"
-        :is-expanded="expandedGpio === port.gpio"
-        @toggle="onToggle"
-        @value="onValue"
-        @mode="onMode"
-        @interrupt="onInterrupt"
-        @is-button="onIsButton"
-      />
+      <VExpandableList
+        v-model="expandedGpio"
+        :items="activePorts"
+        :item-key="(port) => port.gpio"
+        :expandable="hasPortSettings"
+        item-class="border-b border-gray-light-10/60 last:border-b-0 dark:border-white/5"
+        details-class="border-t border-gray-light-10/60 bg-gray-light-30/40 px-4 pb-4 pt-4 dark:border-white/5 dark:bg-white/5"
+      >
+        <template #row="{ item, expanded, toggle, panelId }">
+          <GpioPortRow
+            :port="item"
+            :is-expanded="expanded"
+            :panel-id="panelId"
+            :t="t"
+            @toggle="toggle"
+            @value="onValue"
+          />
+        </template>
+
+        <template #details="{ item }">
+          <GpioPortSettings
+            :port="item"
+            :t="t"
+            @mode="onMode"
+            @interrupt="onInterrupt"
+            @is-button="onIsButton"
+          />
+        </template>
+      </VExpandableList>
 
       <template v-if="servicePorts.length">
-        <div
-          class="px-4 py-2 text-xs uppercase tracking-wider text-gray-dark-25 dark:text-gray-main"
-        >
+        <div class="px-4 py-2 text-xs uppercase tracking-wider text-gray-dark-25 dark:text-gray-main">
           {{ t('gpio.service') }}
         </div>
 
-        <GpioPortRow
-        :t="t"
-          v-for="port in servicePorts"
-          :key="port.gpio"
-          :port="port"
-          :is-expanded="false"
-          @toggle="onToggle"
-          @value="onValue"
-          @mode="onMode"
-          @interrupt="onInterrupt"
-          @is-button="onIsButton"
-        />
+        <VExpandableList
+          :items="servicePorts"
+          :item-key="(port) => port.gpio"
+          :expandable="() => false"
+          :model-value="null"
+          item-class="border-b border-gray-light-10/60 last:border-b-0 dark:border-white/5"
+        >
+          <template #row="{ item, expanded, toggle, panelId }">
+            <GpioPortRow
+              :port="item"
+              :is-expanded="expanded"
+              :panel-id="panelId"
+              :t="t"
+              @toggle="toggle"
+              @value="onValue"
+            />
+          </template>
+        </VExpandableList>
       </template>
     </VCard>
 
-    <VEmptyState v-else icon="gpio" :title="t('gpio.empty')" :description="t('gpio.emptyHint')" />
+    <VCard v-if="inputs.length" variant="glass" padding="none" class="mt-4">
+      <div class="flex flex-wrap items-center gap-3 border-b border-gray-light-10/70 px-4 py-2.5 dark:border-white/10">
+        <div class="flex items-center gap-2">
+          <span class="size-2.5 rounded-full bg-cyan-main" />
+          <span class="text-sm font-medium">{{ t('gpio.inputs') }}</span>
+        </div>
+        <span class="text-xs text-gray-dark-25 dark:text-gray-main">{{ inputs.length }}</span>
+      </div>
+
+      <VExpandableList
+        v-model="expandedInput"
+        :items="inputs"
+        :item-key="(input) => input.index"
+        item-class="border-b border-gray-light-10/60 last:border-b-0 dark:border-white/5"
+        details-class="border-t border-gray-light-10/60 bg-gray-light-30/40 px-4 pb-4 pt-4 dark:border-white/5 dark:bg-white/5"
+      >
+        <template #row="{ item, expanded, toggle, panelId }">
+          <GpioInputRow
+            :input="item"
+            :is-expanded="expanded"
+            :panel-id="panelId"
+            :t="t"
+            @toggle="toggle"
+          />
+        </template>
+
+        <template #details="{ item }">
+          <GpioInputSettings :input="item" :t="t" @is-button="onInputButton" />
+        </template>
+      </VExpandableList>
+    </VCard>
+
+    <VEmptyState v-else-if="!ports.length" icon="gpio" :title="t('gpio.empty')" :description="t('gpio.emptyHint')" />
 
     <Teleport to="body">
       <div

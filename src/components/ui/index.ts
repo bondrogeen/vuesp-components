@@ -15,6 +15,7 @@ import VSwitch from '@/components/ui/switch/VSwitch.vue';
 import VDropdown from '@/components/ui/dropdown/VDropdown.vue';
 import VEmptyState from '@/components/ui/empty-state/VEmptyState.vue';
 import VExpansion from '@/components/ui/expansion/VExpansion.vue';
+import VExpandableList from '@/components/ui/expandable-list/VExpandableList.vue';
 import VFieldList from '@/components/ui/field-list/VFieldList.vue';
 import VFieldRow from '@/components/ui/field-list/VFieldRow.vue';
 import VHelpPopover from '@/components/ui/help-popover/VHelpPopover.vue';
@@ -61,6 +62,7 @@ export {
   VDropdown,
   VEmptyState,
   VExpansion,
+  VExpandableList,
   VFieldList,
   VFieldRow,
   VHelpPopover,

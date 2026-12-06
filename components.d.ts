@@ -85,6 +85,7 @@ declare module 'vue' {
     VDragDrop: typeof import('./src/components/ui/drag-drop/VDragDrop.vue')['default']
     VDropdown: typeof import('./src/components/ui/dropdown/VDropdown.vue')['default']
     VEmptyState: typeof import('./src/components/ui/empty-state/VEmptyState.vue')['default']
+    VExpandableList: typeof import('./src/components/ui/expandable-list/VExpandableList.vue')['default']
     VExpansion: typeof import('./src/components/ui/expansion/VExpansion.vue')['default']
     VFieldList: typeof import('./src/components/ui/field-list/VFieldList.vue')['default']
     VFieldRow: typeof import('./src/components/ui/field-list/VFieldRow.vue')['default']

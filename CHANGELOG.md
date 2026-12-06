@@ -1,5 +1,14 @@
 # Changelog
 
+## 6.4.0 — 2026-12-06
+
+### Added
+
+- `VExpandableList<T>`: generic expandable list with row/details slots, single
+  and multiple expansion, and keyboard/ARIA support.
+- `ServiceGPIO`: optional board input channels with a button/switch mode,
+  `GpioInputRow`, `GpioInputSettings`, `GpioPortSettings` and `IGpioInput`.
+
 ## 6.3.5 — 2026-12-05
 
 ### Added

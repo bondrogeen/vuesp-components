@@ -153,8 +153,16 @@ export interface IDeviceServiceContext {
   onRestore?: (path: string) => Promise<unknown>;
 }
 
+export interface IGpioInput {
+  index: number;
+  value: number;
+  isButton: number;
+}
+
 export interface IServiceGPIOProps {
   context: IDeviceServiceContext;
+  inputs?: IGpioInput[];
+  onInputMode?: (input: IGpioInput, isButton: boolean) => void;
 }
 
 export interface IServiceSerialProps {

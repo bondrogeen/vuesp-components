@@ -12,6 +12,7 @@ export type {
   IDeviceServiceFeatures,
   IDeviceServiceState,
   IFileEntry,
+  IGpioInput,
   IPort,
   IScanResult,
   ISerialPort,

@@ -3,28 +3,19 @@ import { computed } from 'vue';
 
 import VButton from '@/components/ui/button/VButton.vue';
 import VIcon from '@/components/ui/icon/VIcon.vue';
-import VSelect from '@/components/ui/select/VSelect.vue';
-import VSwitch from '@/components/ui/switch/VSwitch.vue';
 import type { IPort } from '../types';
-import type { IGpioInterrupt, IGpioMode, IGpioPortRowEmits, IGpioPortRowProps } from './types';
+import type { IGpioPortRowEmits, IGpioPortRowProps } from './types';
 import {
-  GPIO_INTERRUPTS,
-  GPIO_INTERRUPT_CHANGE,
-  getAvailableModes,
-  getInterruptLabel,
   getLedClass,
-  getModeDescriptionKey,
-  getModeLabel,
   getPortRole,
   getRoleStyle,
   hasPortSettings,
-  isInputPort,
   isValueVisible,
 } from './helpers';
 import GpioModeBadges from './GpioModeBadges.vue';
 import GpioPortValue from './GpioPortValue.vue';
 
-const { port, isExpanded = false, t } = defineProps<IGpioPortRowProps>();
+const { port, isExpanded = false, panelId, t } = defineProps<IGpioPortRowProps>();
 
 const emit = defineEmits<IGpioPortRowEmits>();
 
@@ -32,17 +23,8 @@ const role = computed(() => getPortRole(port));
 const roleStyle = computed(() => getRoleStyle(role.value));
 const ledClass = computed(() => getLedClass(port));
 const isExpandable = computed(() => hasPortSettings(port));
-const modeItems = computed(() => getAvailableModes(port));
-const hasModeChoice = computed(() => modeItems.value.length > 1);
-const modeLabel = computed(() => getModeLabel(port) || '—');
-const modeDescription = computed(() => {
-  const key = getModeDescriptionKey(port);
-
-  return key ? t(key) : '';
-});
-const interruptLabel = computed(() => getInterruptLabel(port));
-const showButton = computed(() => isInputPort(port) && port.interrupt === GPIO_INTERRUPT_CHANGE);
 const showValue = computed(() => isValueVisible(port));
+const controls = computed(() => panelId ?? `gpio-port-${port.gpio}`);
 
 const onRowClick = () => {
   if (isExpandable.value) emit('toggle', port.gpio);
@@ -51,19 +33,10 @@ const onRowClick = () => {
 const onToggle = () => emit('toggle', port.gpio);
 
 const onValue = (target: IPort, value: number) => emit('value', target, value);
-
-const onMode = (item: IGpioMode) => emit('mode', port, item.value);
-
-const onInterrupt = (item: IGpioInterrupt) => emit('interrupt', port, item.value);
-
-const onIsButton = (value: boolean) => emit('isButton', port, value);
 </script>
 
 <template>
-  <div
-    class="relative border-b border-gray-light-10/60 last:border-b-0 dark:border-white/5"
-    :class="{ 'bg-cyan-main/5': isExpanded }"
-  >
+  <div class="relative" :class="{ 'bg-cyan-main/5': isExpanded }">
     <span class="absolute inset-y-2 left-0 w-1 rounded-r-full" :class="roleStyle.bar" />
 
     <div
@@ -93,7 +66,7 @@ const onIsButton = (value: boolean) => emit('isButton', port, value);
           color="gray"
           variant="ghost"
           :aria-expanded="isExpanded"
-          :aria-controls="`gpio-panel-${port.gpio}`"
+          :aria-controls="controls"
           :aria-label="t('gpio.settings', { gpio: port.gpio })"
           :title="t('gpio.settings', { gpio: port.gpio })"
           @click.stop="onToggle"
@@ -103,51 +76,6 @@ const onIsButton = (value: boolean) => emit('isButton', port, value);
 
         <span v-else class="size-8" />
       </div>
-    </div>
-
-    <div
-      v-if="isExpanded && isExpandable"
-      :id="`gpio-panel-${port.gpio}`"
-      class="border-t border-gray-light-10/60 bg-gray-light-30/40 px-4 pb-4 pt-4 dark:border-white/5 dark:bg-white/5"
-    >
-      <div class="grid gap-4" :class="{ 'sm:grid-cols-2': isInputPort(port) }">
-        <div v-if="hasModeChoice" :class="{ 'sm:col-span-2': !isInputPort(port) }">
-          <VSelect
-            size="sm"
-            hide-message
-            :model-value="modeLabel"
-            :label="t('mode')"
-            :items="modeItems"
-            @change="onMode"
-          />
-
-          <p v-if="modeDescription" class="mt-1 text-xs text-gray-dark-25 dark:text-gray-main">
-            {{ modeDescription }}
-          </p>
-        </div>
-
-        <div v-if="isInputPort(port)" :class="{ 'sm:col-span-2': !hasModeChoice }">
-          <VSelect
-            size="sm"
-            hide-message
-            :model-value="interruptLabel"
-            :label="t('interrupt')"
-            :items="GPIO_INTERRUPTS"
-            @change="onInterrupt"
-          />
-        </div>
-      </div>
-
-      <div v-if="showButton" class="mt-4">
-        <VSwitch
-          :model-value="Boolean(port.isButton)"
-          :label="t('gpio.button')"
-          :description="t('message.shortPress')"
-          @update:model-value="onIsButton"
-        />
-      </div>
-
-      <p class="mt-4 text-xs text-gray-dark-25 dark:text-gray-main">{{ t('gpio.applyHint') }}</p>
     </div>
   </div>
 </template>

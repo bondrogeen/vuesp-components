@@ -1,5 +1,5 @@
 import type { IListItem } from '@/types';
-import type { IPort } from '../types';
+import type { IGpioInput, IPort } from '../types';
 
 export type TGpioRole = 'input' | 'output' | 'pwm' | 'adc' | 'dac' | 'onewire' | 'disabled' | 'none';
 
@@ -48,13 +48,42 @@ export interface IGpioPortValueEmits {
 export interface IGpioPortRowProps {
   port: IPort;
   isExpanded?: boolean;
+  panelId?: string;
   t: TTranslate;
 }
 
 export interface IGpioPortRowEmits {
   toggle: [gpio: number];
   value: [port: IPort, value: number];
+}
+
+export interface IGpioPortSettingsProps {
+  port: IPort;
+  t: TTranslate;
+}
+
+export interface IGpioPortSettingsEmits {
   mode: [port: IPort, value: number];
   interrupt: [port: IPort, value: number];
   isButton: [port: IPort, value: boolean];
+}
+
+export interface IGpioInputRowProps {
+  input: IGpioInput;
+  isExpanded?: boolean;
+  panelId?: string;
+  t: TTranslate;
+}
+
+export interface IGpioInputRowEmits {
+  toggle: [index: number];
+}
+
+export interface IGpioInputSettingsProps {
+  input: IGpioInput;
+  t: TTranslate;
+}
+
+export interface IGpioInputSettingsEmits {
+  isButton: [input: IGpioInput, value: boolean];
 }
