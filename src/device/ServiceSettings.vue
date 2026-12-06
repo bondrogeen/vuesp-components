@@ -53,9 +53,12 @@ const stopSettingsRequest = () => {
   infoTimer = null;
 };
 
+const isMessage = (key: string, name: string): boolean =>
+  key === name || key === String(context.enums.KEY?.[name]);
+
 const onMessage = (key: string, object?: unknown): void => {
-  if (key === 'SETTINGS') stopSettingsRequest();
-  if (key === 'SCAN' && object) scanList.value.push(object as IScanResult);
+  if (isMessage(key, 'SETTINGS')) stopSettingsRequest();
+  if (isMessage(key, 'SCAN') && object) scanList.value.push(object as IScanResult);
 };
 
 const unsubscribe = context.onMessages?.(onMessage);
@@ -162,6 +165,7 @@ const listWiFi: IListItem<number>[] = [
   { name: t('off'), value: 0 },
   { name: 'STA', value: 1 },
   { name: 'AP', value: 2 },
+  { name: 'AP+STA', value: 3 },
 ];
 
 const getValueListWiFi = (mode: number) => listWiFi.find((i) => i.value === mode)?.name ?? '';
@@ -199,7 +203,9 @@ const onMenu = () => {
 };
 
 const onSelectSsid = ({ ssid = '' }: { ssid?: string }) => {
-  settings.wifiMode = 1;
+  // Keep the access point alive when the user picks a network from scan in
+  // AP or AP+STA mode; in STA mode stay STA-only.
+  settings.wifiMode = settings.wifiMode === 2 || settings.wifiMode === 3 ? 3 : 1;
   settings.wifiSsid = ssid;
   wifiSsid.value = ssid;
   wifiPass.value = '';

@@ -467,8 +467,11 @@ const completeProfileSend = (incoming: IModbusProfile) => {
   }
 };
 
+const isMessage = (key: string, name: string): boolean =>
+  key === name || key === String(context.enums.KEY?.[name]);
+
 const onMessage = (key: string, object?: unknown): void => {
-  if (key === 'MODBUSRAW') {
+  if (isMessage(key, 'MODBUSRAW')) {
     if (!testPending.value || !object) return;
 
     const value = object as IModbusRaw;
@@ -482,7 +485,7 @@ const onMessage = (key: string, object?: unknown): void => {
     return;
   }
 
-  if (key === 'MODBUSPROFILE') {
+  if (isMessage(key, 'MODBUSPROFILE')) {
     profileLoaded = true;
     profileLoading.value = false;
     if (modbusLoaded) stopTimer();
@@ -497,7 +500,7 @@ const onMessage = (key: string, object?: unknown): void => {
     if (!profileDirty.value) draft.value = incoming;
     return;
   }
-  if (key !== 'MODBUS') return;
+  if (!isMessage(key, 'MODBUS')) return;
 
   modbusLoaded = true;
   if (profileLoaded) stopTimer();

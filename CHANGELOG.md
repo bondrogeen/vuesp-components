@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.4.1 — 2026-12-06
+
+### Added
+
+- `ServiceSettings`: `AP+STA` Wi-Fi mode; selecting a scanned network keeps the access point enabled when the device is in AP or AP+STA mode.
+
 ## 6.4.0 — 2026-12-06
 
 ### Added
