@@ -203,9 +203,8 @@ const onMenu = () => {
 };
 
 const onSelectSsid = ({ ssid = '' }: { ssid?: string }) => {
-  // Keep the access point alive when the user picks a network from scan in
-  // AP or AP+STA mode; in STA mode stay STA-only.
-  settings.wifiMode = settings.wifiMode === 2 || settings.wifiMode === 3 ? 3 : 1;
+  // Picking a network from the scan always switches Wi-Fi to STA mode.
+  settings.wifiMode = 1;
   settings.wifiSsid = ssid;
   wifiSsid.value = ssid;
   wifiPass.value = '';
