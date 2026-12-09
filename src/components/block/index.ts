@@ -20,6 +20,7 @@ export { energyFlowDefinition } from '@/components/block/presets/energy-flow/def
 export {
   MAX_METRIC_ARGS,
   MAX_METRICS,
+  resolveBindings,
   resolveBlockBindings,
   resolveBlockMetrics,
   resolveMetric,

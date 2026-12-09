@@ -15,6 +15,7 @@ import BlockDataHelp from './BlockDataHelp.vue';
 import BlockFieldCard from './BlockFieldCard.vue';
 import BlockMetricCard from './BlockMetricCard.vue';
 import BlockMetricStyleDialog from './BlockMetricStyleDialog.vue';
+import { getFieldBinding, setFieldBinding } from './bindings';
 import { MAX_METRIC_ARGS, MAX_METRICS, resolveBlockBindings } from './resolver';
 
 const { definition, config, context } = defineProps<{
@@ -148,39 +149,9 @@ watch(blocks, (value) => {
   }
 });
 
-const decodeLiteral = (value: string): string => {
-  if (value.startsWith('"') && value.endsWith('"')) {
-    try {
-      const parsed: unknown = JSON.parse(value);
+const bindingValue = (field: IBlockField): string => getFieldBinding(field, draft.value.bindings);
 
-      return typeof parsed === 'string' ? parsed : value;
-    } catch {
-      return value;
-    }
-  }
-
-  if (value.startsWith("'") && value.endsWith("'")) return value.slice(1, -1);
-
-  return value;
-};
-
-const bindingValue = (field: IBlockField): string => {
-  const binding = draft.value.bindings[field.key];
-
-  if (typeof binding !== 'string') return field.plain ? String(field.default ?? '') : '';
-
-  return field.plain ? decodeLiteral(binding) : binding;
-};
-
-const setBinding = (field: IBlockField, value: string) => {
-  if (!value.trim()) {
-    delete draft.value.bindings[field.key];
-
-    return;
-  }
-
-  draft.value.bindings[field.key] = field.plain ? JSON.stringify(value) : value;
-};
+const setBinding = (field: IBlockField, value: string) => setFieldBinding(field, draft.value.bindings, value);
 
 const formatFieldFor = (field: IBlockField): IBlockField | undefined => definition.fields.find((item) => item.formatFor === field.key);
 

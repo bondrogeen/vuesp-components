@@ -25,6 +25,7 @@ export interface IVButtonProps {
   loading?: boolean;
   title?: string;
   target?: string;
+  rel?: string;
 }
 
 export interface IVButtonEmits {

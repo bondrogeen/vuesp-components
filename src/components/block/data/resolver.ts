@@ -1,9 +1,11 @@
 import type {
   TBlockFieldType,
   TBlockMetricGroup,
+  IBlockBindings,
   IBlockConfig,
   IBlockContext,
   IBlockDefinition,
+  IBlockField,
   IBlockMetric,
   IBlockResolvedData,
   IBlockResolvedMetric,
@@ -74,6 +76,26 @@ const coerce = (value: unknown, type: TBlockFieldType): unknown => {
     if (typeof value === 'boolean') return value;
 
     return value === 1 || value === '1' || value === 'true';
+  }
+
+  if (type === 'array') {
+    if (Array.isArray(value)) return value;
+
+    if (typeof value === 'string') {
+      try {
+        const parsed: unknown = JSON.parse(value);
+        if (Array.isArray(parsed)) return parsed;
+      } catch {
+        void 0;
+      }
+
+      return value
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean);
+    }
+
+    return [value];
   }
 
   return String(value);
@@ -164,16 +186,29 @@ export const resolveBlockMetrics = (
   return result;
 };
 
-export const resolveBlockBindings = (
-  definition: IBlockDefinition,
-  config: IBlockConfig,
+export const evaluateWidgetExpression = (
+  expression: string,
+  context: IBlockContext,
+  data: Record<string, unknown>,
+  value: unknown,
+): unknown => {
+  if (!expression.trim()) return undefined;
+
+  const scope = { ...helperScope(context), ...data, v: value };
+
+  return evaluate(expression, scope);
+};
+
+export const resolveBindings = (
+  fields: IBlockField[],
+  bindings: IBlockBindings,
   context: IBlockContext,
 ): IBlockResolvedData => {
   const scope: Record<string, unknown> = helperScope(context);
   const result: IBlockResolvedData = {};
 
-  for (const field of definition.fields) {
-    const binding = config.bindings[field.key];
+  for (const field of fields) {
+    const binding = bindings[field.key];
     const expression = typeof binding === 'string' ? binding : binding?.expr;
     const fallback = typeof binding === 'object' ? binding?.fallback : undefined;
 
@@ -194,6 +229,16 @@ export const resolveBlockBindings = (
     result[field.key] = next;
     scope[field.key] = next;
   }
+
+  return result;
+};
+
+export const resolveBlockBindings = (
+  definition: IBlockDefinition,
+  config: IBlockConfig,
+  context: IBlockContext,
+): IBlockResolvedData => {
+  const result = resolveBindings(definition.fields, config.bindings, context);
 
   result.metrics = resolveBlockMetrics(definition, config, context, result);
 

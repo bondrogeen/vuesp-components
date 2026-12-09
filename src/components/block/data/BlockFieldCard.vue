@@ -12,6 +12,7 @@ const {
   hasFormat = false,
   placeholder = '',
   placeholderFormat = '',
+  formatLabel = 'Формат',
   showReset = true,
 } = defineProps<{
   field: IBlockField;
@@ -20,6 +21,7 @@ const {
   hasFormat?: boolean;
   placeholder?: string;
   placeholderFormat?: string;
+  formatLabel?: string;
   showReset?: boolean;
 }>();
 
@@ -64,7 +66,7 @@ const emit = defineEmits<{
           active
           hide-message
           :model-value="formatValue"
-          label="Формат"
+          :label="formatLabel"
           :placeholder="placeholderFormat"
           @update:model-value="emit('update:format', $event)"
         />

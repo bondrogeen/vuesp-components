@@ -6,6 +6,8 @@
       type="button"
       role="tab"
       :aria-selected="item.value === modelValue ? 'true' : 'false'"
+      :aria-label="item.title"
+      :title="item.title"
       :tabindex="index === focusableIndex ? 0 : -1"
       :disabled="item.disabled"
       class="rounded-md font-medium transition-colors not-disabled:cursor-pointer disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-main/60"

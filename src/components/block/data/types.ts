@@ -1,6 +1,6 @@
 import type { Component } from 'vue';
 
-export type TBlockFieldType = 'number' | 'string' | 'boolean';
+export type TBlockFieldType = 'number' | 'string' | 'boolean' | 'array';
 
 export interface IBlockField {
   key: string;
@@ -13,11 +13,11 @@ export interface IBlockField {
   previewKey?: string;
   formatFor?: string;
   unit?: string;
-  default?: string | number | boolean;
+  default?: string | number | boolean | Array<string | number | boolean>;
   hint?: string;
 }
 
-export type TBlockMetricGroup = 'solar' | 'grid' | 'battery' | 'house' | 'inverter';
+export type TBlockMetricGroup = 'solar' | 'grid' | 'battery' | 'house' | 'inverter' | 'info';
 
 export type TMetricSize = 'xs' | 'sm' | 'base' | 'lg' | 'xl';
 

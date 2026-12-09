@@ -1,6 +1,7 @@
 export interface ISegmentedControlItem {
   label: string;
   value: string | number;
+  title?: string;
   disabled?: boolean;
 }
 
