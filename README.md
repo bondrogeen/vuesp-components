@@ -22,6 +22,32 @@ yarn add vuesp-components
 pnpm add vuesp-components
 ```
 
+## Widgets
+
+Ready-made widgets live in a separate entry point:
+
+```ts
+import { deviceBlockStorage, useBlock } from 'vuesp-components/components';
+import { bmsWidgetDefinition, WidgetHost } from 'vuesp-components/widgets';
+
+const block = useBlock(bmsWidgetDefinition, main, { storage: deviceBlockStorage });
+```
+
+```vue
+<WidgetHost
+  :definition="bmsWidgetDefinition"
+  :config="block.config"
+  :context="block.context"
+  :t="$t"
+  editable
+  @update:config="block.update"
+/>
+```
+
+`WidgetHost` resolves field bindings, renders the widget and opens its settings.
+The BMS widget includes pages, cell/temperature data, format expressions and
+write expressions; `WidgetInfo` includes an indicator editor.
+
 ## Usage
 
 ### Basic Setup

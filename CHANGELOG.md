@@ -1,5 +1,24 @@
 # Changelog
 
+## 6.5.0 — 2026-12-09
+
+### Added
+
+- `vuesp-components/widgets`: `WidgetShell`, `WidgetPager`, `WidgetMetric`,
+  `WidgetGauge`, `WidgetSparkline`, `WidgetStatus`, `WidgetGrid`, `WidgetHost`
+  and `WidgetSettings`.
+- Widgets: `WidgetBms`, `WidgetInfo`, `WidgetButton`, `WidgetSwitch`,
+  `WidgetChart` and their definitions with fields, defaults and groups.
+- Field bindings with `resolveBindings`, `array` fields, format expressions
+  (`formatFor`), write expressions (`<field>Set`) and an indicator editor for
+  `WidgetInfo`.
+- `ISegmentedControlItem.title` for accessible icon/number tabs.
+
+### Changed
+
+- `TBlockMetricGroup` includes `info`; `IBlockField.default` accepts arrays;
+  binding helpers are shared via `getFieldBinding` and `setFieldBinding`.
+
 ## 6.4.1 — 2026-12-06
 
 ### Added
