@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.5.1 — 2026-12-09
+
+### Fixed
+
+- `VNumberStepper`: pass `size` to `VTextField`; `size="sm"` is now 32 px
+  instead of the default 40 px, so compact steppers match small buttons.
+
 ## 6.5.0 — 2026-12-09
 
 ### Added

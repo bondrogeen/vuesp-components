@@ -5,7 +5,7 @@
     </VButton>
 
     <div :class="fieldWidth">
-      <VTextField :model-value="current" type="number" hide-message :disabled="disabled" class="text-center font-medium" @update:model-value="onInput" />
+      <VTextField :model-value="current" :size="size" type="number" hide-message :disabled="disabled" class="text-center font-medium" @update:model-value="onInput" />
     </div>
 
     <VButton type="icon" :size="size" :disabled="disabled || isMax" aria-label="Увеличить" title="Увеличить" @click="increase">
