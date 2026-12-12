@@ -1,5 +1,18 @@
 # Changelog
 
+## 6.6.0 — 2026-12-13
+
+### Added
+
+- `vuesp-components/storage`: opt-in entry with `StorageCard` and
+  `StorageFolderDialog` for filesystem and SD card browsers. It stays out of
+  the main bundle and of `vuesp-components/components`; import it only on the
+  storage page.
+- `StorageCard`: breadcrumbs, drag & drop, folder dialog, upload menu,
+  `used / total` footer, optional `header-extra` slot and ru/en labels with a
+  `labels` override.
+- `formatSize` helper: bytes up to GB, while `toByte` still stops at MB.
+
 ## 6.5.1 — 2026-12-09
 
 ### Fixed

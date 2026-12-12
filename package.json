@@ -1,5 +1,5 @@
 {
-  "version": "6.5.1",
+  "version": "6.6.0",
   "name": "vuesp-components",
   "type": "module",
   "main": "./dist/index.es.js",
@@ -35,6 +35,11 @@
       "types": "./dist/composables/index.d.ts",
       "import": "./dist/composables/index.es.js",
       "default": "./dist/composables/index.es.js"
+    },
+    "./storage": {
+      "types": "./dist/storage/index.d.ts",
+      "import": "./dist/storage/index.es.js",
+      "default": "./dist/storage/index.es.js"
     },
     "./helpers": {
       "types": "./dist/helpers/index.d.ts",

@@ -223,6 +223,27 @@ import { useForms } from 'vuesp-components/composables'
 const { formData, submitForm, resetForm } = useForms()
 ```
 
+### Storage
+
+The file browser is an opt-in entry: it is not re-exported from
+`vuesp-components` or `vuesp-components/components`, so applications without a
+file manager do not load it.
+
+```vue
+<script setup lang="ts">
+import { StorageCard } from 'vuesp-components/storage';
+</script>
+
+<template>
+  <StorageCard :browser="browser" :locale="locale" />
+</template>
+```
+
+The host owns adapters, HTTP and device state and passes them through the
+`IStorageBrowser` contract. Labels are built in for `ru`/`en`; override them
+with the `labels` prop. The `header-extra` slot is for application actions such
+as the SD bus master switch.
+
 ### Helpers
 
 ```typescript

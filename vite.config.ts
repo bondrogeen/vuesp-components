@@ -43,6 +43,7 @@ export default defineConfig(() => ({
         'script/core': path.resolve(__dirname, 'src/script/core/index.ts'),
         plugins: path.resolve(__dirname, 'src/plugins/index.ts'),
         composables: path.resolve(__dirname, 'src/composables/index.ts'),
+        storage: path.resolve(__dirname, 'src/storage/index.ts'),
         helpers: path.resolve(__dirname, 'src/helpers/index.ts'),
         widgets: path.resolve(__dirname, 'src/widgets/index.ts'),
         validate: path.resolve(__dirname, 'src/validate/index.ts'),

@@ -19,6 +19,16 @@ export const toByte = (value: number) => {
   return Math.round(value / Math.pow(1024, i)) + ' ' + sizes[i];
 };
 
+// Byte counter for volumes and files that can exceed a megabyte. Unlike
+// toByte this keeps going up to GB, which a storage card or a flash image
+// needs.
+export const formatSize = (value: number) => {
+  if (!Number.isFinite(value) || value <= 0) return '0 B';
+  if (value >= 1024 ** 3) return `${(value / 1024 ** 3).toFixed(2)} GB`;
+  if (value >= 1024 ** 2) return `${(value / 1024 ** 2).toFixed(1)} MB`;
+  return toByte(value);
+};
+
 export const dateUtcToString = (value: string | number | Date, options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'numeric', day: 'numeric' }, location = []) =>
   new Date(value).toLocaleDateString(location, options);
 
