@@ -1,4 +1,5 @@
 export { default as ServiceGPIO } from './ServiceGPIO.vue';
+export { default as ServiceI2c } from './ServiceI2c.vue';
 export { default as ServiceSerial } from './ServiceSerial.vue';
 export { default as ServiceModbus } from './ServiceModbus.vue';
 export { default as ServiceSettings } from './ServiceSettings.vue';
@@ -10,14 +11,23 @@ export type {
   IDeviceFilesApi,
   IDeviceServiceContext,
   IDeviceServiceFeatures,
+  IDeviceServiceI2cMap,
+  IDeviceServicePin,
+  IDeviceServicePinMap,
   IDeviceServiceState,
+  IDeviceServiceUart,
   IFileEntry,
   IGpioInput,
+  II2c,
+  II2cPins,
   IPort,
   IScanResult,
   ISerialPort,
   IServiceGPIOProps,
+  IServiceI2cPins,
+  IServiceI2cProps,
   IServiceSerialProps,
+  IServiceUartPins,
   IServiceSettingsProps,
   IServiceStorageProps,
   ISettings,

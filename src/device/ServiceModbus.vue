@@ -2,14 +2,19 @@
   <div class="flex flex-col gap-4">
     <ModbusConnectionCard
       :form="form"
+      :pins-warning="modbusPinsWarning"
+      :summary="headerSummary"
       :status="status"
       :is-connected="isConnected"
+      :can-connect="canConnect"
       :is-dirty="dirty"
       :is-settings-open="settingsOpen"
       :roles="roles"
       :bauds="bauds"
       :parities="parities"
       :stop-bits="stopBits"
+      :channel-items="channelItems"
+      :channel-name="channelName"
       :status-items="statusItems"
       :role-name="roleName"
       :baud-name="baudName"
@@ -25,7 +30,7 @@
       @parity="onParity"
       @stop-bits="onStopBits"
       @address="onAddress"
-      @pin="onPin"
+      @channel="onChannel"
     >
       <div v-if="form.role === 2" class="p-3 sm:p-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -137,13 +142,26 @@
 
 <script setup lang="ts">
 import type { IListItem } from '@/types';
-import type { IMapDetails, IMapItem, IModbusDeviceView, IModbusPointModel, IModbusPointView } from '@/components/modbus';
+import { formatUartChannelLabel, getActiveSerialUartChannel } from '@/helpers';
+import type {
+  IMapDetails,
+  IMapItem,
+  IModbusDeviceView,
+  IModbusPointModel,
+  IModbusPointView,
+} from '@/components/modbus';
 
 import { useMediaQuery } from '@vueuse/core';
 
 import { computed, nextTick, onUnmounted, reactive, ref, watch } from 'vue';
 
 import { buildReadFrame, formatHex } from './modbus/modbusFrame';
+import {
+  getServiceUartChannels,
+  getUartName,
+  isServiceUartChannelBusy,
+  resolveServiceUart,
+} from './servicePins';
 import type {
   IModbus,
   IModbusDevice,
@@ -152,6 +170,7 @@ import type {
   IModbusRaw,
   IServiceModbusProps,
 } from './modbus/types';
+import type { IPort, ISerialPort } from './types';
 import ModbusConnectionCard from '@/components/modbus/ModbusConnectionCard.vue';
 import ModbusDeleteDialog from '@/components/modbus/ModbusDeleteDialog.vue';
 import ModbusDeviceDialog from '@/components/modbus/ModbusDeviceDialog.vue';
@@ -323,7 +342,7 @@ const mapItems = fixedMapItems;
 
 let timer: ReturnType<typeof setInterval> | null = null;
 
-const form = reactive({ role: 2, address: 1, baud: 9600, parity: 0, stopBits: 1, txPin: 27, rxPin: 14, dePin: -1 });
+const form = reactive({ role: 2, address: 1, baud: 9600, parity: 0, stopBits: 1, channel: 0 });
 const dirty = ref(false);
 const settingsOpen = ref(false);
 let profileLoaded = false;
@@ -508,7 +527,14 @@ const onMessage = (key: string, object?: unknown): void => {
   if (!dirty.value) return;
   if (!object) return;
   const value = object as IModbus;
-  if (value.role === form.role && value.address === form.address && value.baud === form.baud && value.parity === form.parity && value.stopBits === form.stopBits) {
+  if (
+    value.role === form.role &&
+    value.address === form.address &&
+    value.baud === form.baud &&
+    value.parity === form.parity &&
+    value.stopBits === form.stopBits &&
+    value.channel === form.channel
+  ) {
     dirty.value = false;
   }
 };
@@ -521,6 +547,7 @@ const request = (send: (key: string, data?: Record<string, unknown>) => void): v
   send('MODBUS', { command: CMD.GET });
   send('MODBUSPROFILE', { command: CMD.GET });
   send('MODBUSRAW', { command: CMD.GET });
+  send('SERIALPORT', { command: CMD.GET });
   send('PORT', { gpio: 0, command: CMD.GET_ALL });
 
   if (timer) return;
@@ -535,6 +562,7 @@ const request = (send: (key: string, data?: Record<string, unknown>) => void): v
     send('MODBUS', { command: CMD.GET });
     send('MODBUSPROFILE', { command: CMD.GET });
     send('MODBUSRAW', { command: CMD.GET });
+    send('SERIALPORT', { command: CMD.GET });
   }, 2000);
 };
 
@@ -548,6 +576,42 @@ onUnmounted(() => {
 
 const status = computed(() => main.value.modbus as IModbus);
 
+const portValues = computed<IPort[]>(() => {
+  const ports = (main.value as { ports?: Record<string, IPort> }).ports;
+  return ports ? Object.values(ports) : [];
+});
+
+const assignedChannels = computed(() => getServiceUartChannels(portValues.value));
+const serialChannel = computed(() =>
+  getActiveSerialUartChannel(main.value.serialport as Partial<ISerialPort> | undefined),
+);
+const channelItems = computed<IListItem<number>[]>(() =>
+  assignedChannels.value
+    .filter((channel) => !isServiceUartChannelBusy(channel.channel, serialChannel.value))
+    .map((channel) => ({
+      name: formatUartChannelLabel(getUartName(context.pinMap, channel.channel), channel),
+      value: channel.channel,
+    })),
+);
+const channelName = computed(() => {
+  if (form.channel <= 0) return t('modbus.channelNotSelected');
+  const found = assignedChannels.value.find((item) => item.channel === form.channel);
+  return formatUartChannelLabel(getUartName(context.pinMap, form.channel), found);
+});
+const isChannelBusy = computed(() => isServiceUartChannelBusy(form.channel, serialChannel.value));
+const modbusPins = computed(() => resolveServiceUart(portValues.value, form.channel));
+const canConnect = computed(
+  () => form.channel > 0 && modbusPins.value.isConfigured && !isChannelBusy.value,
+);
+const modbusPinsWarning = computed(() => {
+  if (!assignedChannels.value.length) return t('modbus.channelsHint');
+  if (!channelItems.value.length) return t('modbus.noFreeChannels');
+  if (isChannelBusy.value) return t('modbus.channelBusy');
+  if (form.channel <= 0) return t('modbus.channelNotSelected');
+  if (!modbusPins.value.isConfigured) return t('modbus.pinsWarning');
+  return '';
+});
+
 // Пока пользователь редактирует, live-кадры не должны затирать draft.
 watch(
   status,
@@ -558,11 +622,18 @@ watch(
     form.baud = value.baud;
     form.parity = value.parity;
     form.stopBits = value.stopBits;
-    form.txPin = value.txPin ?? 27;
-    form.rxPin = value.rxPin ?? 14;
-    form.dePin = value.dePin ?? -1;
+    form.channel = value.channel ?? 0;
   },
   { immediate: true }
+);
+
+watch(
+  channelItems,
+  (items) => {
+    if (dirty.value || form.channel > 0 || !items.length) return;
+    form.channel = items[0].value;
+  },
+  { immediate: true },
 );
 
 const roleName = computed(() => roles.find((role) => role.value === form.role)?.name ?? t('modbus.off'));
@@ -574,6 +645,9 @@ const formatText = computed(() => {
   const parity = form.parity === 1 ? 'E' : form.parity === 2 ? 'O' : 'N';
   return `8${parity}${form.stopBits}`;
 });
+const headerSummary = computed(() =>
+  `${form.role === 1 ? `${t('modbus.address')} ${form.address} · ` : ''}${formatText.value}`,
+);
 
 const isConnected = computed(() => status.value.role !== 0);
 
@@ -1448,33 +1522,28 @@ const onStopBits = ({ value }: IListItem<number>) => {
   dirty.value = true;
 };
 
+const onChannel = ({ value }: IListItem<number>) => {
+  form.channel = value;
+  dirty.value = true;
+};
+
 const onAddress = (value: string) => {
   form.address = clamp(value, 1, 247);
   dirty.value = true;
 };
 
-const onPin = (key: 'tx' | 'rx' | 'de', value: string) => {
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed)) return;
-  const next = Math.trunc(parsed);
-  if (key === 'de') form.dePin = Math.min(48, Math.max(-1, next));
-  else if (key === 'tx') form.txPin = Math.min(48, Math.max(0, next));
-  else form.rxPin = Math.min(48, Math.max(0, next));
-  dirty.value = true;
-};
-
 const sendConnection = (role: number) => {
+  const runtime = (main.value.modbus ?? {}) as Partial<IModbus>;
+
   onSend('MODBUS', {
-    ...((main.value.modbus ?? {}) as Record<string, unknown>),
+    ...runtime,
     role,
     address: form.address,
     baud: form.baud,
     dataBits: 8,
     parity: form.parity,
     stopBits: form.stopBits,
-    txPin: form.txPin,
-    rxPin: form.rxPin,
-    dePin: form.dePin,
+    channel: form.channel,
     command: CMD.SAVE,
   });
 };

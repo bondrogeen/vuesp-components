@@ -1,3 +1,5 @@
+import type { IDeviceServiceFeatures, IDeviceServicePinMap } from '../types';
+
 export interface IModbusMapRow {
   count: number;
   source: string;
@@ -122,6 +124,7 @@ export interface IModbus {
   pad: number[];
   value: number;
   text: string;
+  channel: number;
 }
 
 export interface IModbusStruct {
@@ -133,6 +136,9 @@ export interface IModbusServiceContext {
   map: IModbusMap;
   struct: IModbusStruct;
   main: Record<string, unknown>;
+  board?: string;
+  pinMap?: IDeviceServicePinMap;
+  features?: IDeviceServiceFeatures;
   enums: {
     KEY: Record<string, number>;
     CMD: Record<string, number>;

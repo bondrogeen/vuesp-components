@@ -1,5 +1,6 @@
+import { isPinModeAvailable, PORT_OWNERS, PORT_ROLES } from '@/helpers/gpio';
 import { PORT_MODES as PORT } from '../constants';
-import type { IPort } from '../types';
+import type { IDeviceServicePinMap, IPort } from '../types';
 import type { IGpioInterrupt, IGpioMode, IGpioRoleStyle, TGpioRole } from './types';
 
 export const GPIO_PWM_MAX = 255;
@@ -12,7 +13,7 @@ export const GPIO_MODES: IGpioMode[] = [
   { name: 'INPUT_PULLUP', value: PORT.INPUT_PULLUP, descriptionKey: 'gpio.mode.inputPullup' },
   { name: 'OUTPUT', value: PORT.OUTPUT, descriptionKey: 'gpio.mode.output' },
   { name: 'OUTPUT_OPEN_DRAIN', value: PORT.OUTPUT_OPEN_DRAIN, descriptionKey: 'gpio.mode.outputOpenDrain' },
-  { name: 'PWM', value: PORT.PWM, descriptionKey: 'PWM 0–255' },
+  { name: 'PWM', value: PORT.PWM, descriptionKey: 'gpio.mode.pwm' },
   { name: 'ONEWIRE', value: PORT.ONEWIRE, descriptionKey: 'gpio.mode.onewire' },
   { name: 'ADC', value: PORT.ADC, descriptionKey: 'gpio.mode.adc' },
   { name: 'DAC', value: PORT.DAC, descriptionKey: 'gpio.mode.dac' },
@@ -61,8 +62,8 @@ export const getPortRole = (port: IPort): TGpioRole => {
 
 export const getRoleStyle = (role: TGpioRole): IGpioRoleStyle => ROLE_STYLES[role];
 
-export const getAvailableModes = (port: IPort): IGpioMode[] =>
-  GPIO_MODES.filter((mode) => ((port.list || 0) & mode.value) !== 0);
+export const getAvailableModes = (port: IPort, pinMap?: IDeviceServicePinMap): IGpioMode[] =>
+  GPIO_MODES.filter((mode) => isPinModeAvailable(port, pinMap, mode.value));
 
 export const getModeLabel = (port: IPort): string => GPIO_MODES.find((mode) => mode.value === port.mode)?.name ?? '';
 
@@ -87,11 +88,16 @@ export const isAnalogOutput = (port: IPort): boolean => isPwmPort(port) || isDac
 export const isValueVisible = (port: IPort): boolean =>
   !port.disabled && !isOneWirePort(port) && getPortRole(port) !== 'none';
 
-export const hasPortSettings = (port: IPort): boolean => {
+export const hasPortSettings = (port: IPort, pinMap?: IDeviceServicePinMap): boolean => {
+  if (pinMap?.pins.some((pin) => pin.gpio === port.gpio && pin.reserved)) return false;
+
+  const isService = port.role !== PORT_ROLES.GPIO || port.owner !== PORT_OWNERS.FREE;
+
+  if (isService) return port.owner !== PORT_OWNERS.USB_BRIDGE;
   if (port.disabled) return false;
   if (isInputPort(port)) return true;
 
-  return getAvailableModes(port).length > 1;
+  return getAvailableModes(port, pinMap).length > 1;
 };
 
 export const getSingleModeCapabilityKey = (port: IPort): string => {

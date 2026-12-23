@@ -307,7 +307,7 @@ class Decompiler {
           return {
             stmt: {
               kind: 'expr',
-              expr: this.call('wait', [this.number(ms, false, offset), this.string('ms', offset)], cursor),
+              expr: this.call('wait', [this.number(ms, false, offset)], cursor),
               pos: this.pos(cursor),
             },
             end: offset + size,

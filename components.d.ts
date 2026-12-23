@@ -60,6 +60,8 @@ declare module 'vue' {
     ModbusSlaveValueList: typeof import('./src/components/modbus/ModbusSlaveValueList.vue')['default']
     ModbusVarDialog: typeof import('./src/components/modbus/ModbusVarDialog.vue')['default']
     ModbusVarList: typeof import('./src/components/modbus/ModbusVarList.vue')['default']
+    ModuleHeader: typeof import('./src/components/module/ModuleHeader.vue')['default']
+    ModulePinBadges: typeof import('./src/components/module/ModulePinBadges.vue')['default']
     ScriptDeleteDialog: typeof import('./src/components/script/ScriptDeleteDialog.vue')['default']
     ScriptDetailsDialog: typeof import('./src/components/script/ScriptDetailsDialog.vue')['default']
     ScriptDiscardDialog: typeof import('./src/components/script/ScriptDiscardDialog.vue')['default']

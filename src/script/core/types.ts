@@ -37,6 +37,17 @@ export const VAR_TYPE_CODE: Readonly<Record<VarType, number>> = {
   c: 7,
 };
 
+// wait() accepts milliseconds by default or an explicit unit as its second
+// argument. The VM opcode stores the normalized millisecond count (uint32).
+export const WAIT_UNIT_MS: Readonly<Record<string, number>> = {
+  ms: 1,
+  s: 1000,
+  m: 60000,
+  h: 3600000,
+};
+
+export const WAIT_MAX_MS = 0xffffffff;
+
 export function encodeVar(type: VarType, index: number): number {
   return (VAR_TYPE_CODE[type] << 4) | index;
 }

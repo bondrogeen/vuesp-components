@@ -6,6 +6,7 @@ import type {
   Program,
   Stmt,
 } from './types';
+import { WAIT_MAX_MS, WAIT_UNIT_MS } from './types';
 
 const BINARY_PRECEDENCE: Readonly<Record<BinaryOp, number>> = {
   '||': 2,
@@ -60,14 +61,18 @@ function formatFloat(value: number): string {
 }
 
 function waitMilliseconds(call: CallExpr): number | null {
-  if (call.name !== 'wait' || call.args.length !== 2) return null;
+  if (call.name !== 'wait' || call.args.length < 1 || call.args.length > 2) return null;
   const [value, unit] = call.args;
-  if (value.kind !== 'number' || unit.kind !== 'string') return null;
-  const multiplier =
-    unit.value === 'ms' ? 1 : unit.value === 's' ? 1000 : unit.value === 'm' ? 60000 : unit.value === 'h' ? 3600000 : 0;
-  if (multiplier === 0) return null;
+  if (value.kind !== 'number' || value.isFloat || !Number.isInteger(value.value)) return null;
+  if (value.value < 0 || value.value > WAIT_MAX_MS) return null;
+  let multiplier = 1;
+  if (unit) {
+    if (unit.kind !== 'string') return null;
+    multiplier = WAIT_UNIT_MS[unit.value] ?? 0;
+    if (multiplier === 0) return null;
+  }
   const ms = value.value * multiplier;
-  return Number.isInteger(ms) ? ms : null;
+  return Number.isSafeInteger(ms) && ms >= 0 && ms <= WAIT_MAX_MS ? ms : null;
 }
 
 function precedence(expr: Expr): number {
@@ -122,7 +127,7 @@ export function printExpr(expr: Expr, minPrecedence = 0): string {
     case 'call': {
       const waitMs = waitMilliseconds(expr);
       if (waitMs !== null) {
-        text = `wait(${waitMs}ms)`;
+        text = `wait(${waitMs})`;
       } else {
         text = `${expr.name}(${expr.args.map((arg) => printExpr(arg)).join(', ')})`;
       }

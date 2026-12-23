@@ -7,7 +7,6 @@ import type {
   Expr,
   IfStmt,
   LValue,
-  NumberExpr,
   OnParam,
   OnStmt,
   Program,
@@ -43,7 +42,6 @@ const BINARY_PRECEDENCE: Readonly<Record<BinaryOp, number>> = {
   '%': 10,
 };
 
-const WAIT_UNITS = new Set(['ms', 's', 'm', 'h']);
 const SLOT_RE = /^\$([uifsapce])(\d+)$/;
 
 function makeVarSlot(type: VarType, index: number): VarSlot {
@@ -418,27 +416,6 @@ export class Parser {
   private parseCall(nameToken: Token): CallExpr {
     this.expect('(');
     const args: Expr[] = [];
-
-    if (nameToken.value === 'wait' && this.peek().kind === 'number') {
-      const numberToken = this.next();
-      const numberExpr: NumberExpr = {
-        kind: 'number',
-        value: Number(numberToken.value),
-        isFloat: numberToken.value.includes('.'),
-        pos: numberToken.pos,
-      };
-      let unit = 's';
-      if (this.peek().kind === 'identifier' && WAIT_UNITS.has(this.peek().value)) {
-        unit = this.next().value;
-      }
-      this.expect(')');
-      return {
-        kind: 'call',
-        name: 'wait',
-        args: [numberExpr, { kind: 'string', value: unit, pos: numberToken.pos }],
-        pos: nameToken.pos,
-      };
-    }
 
     if (!this.at(')')) {
       do {

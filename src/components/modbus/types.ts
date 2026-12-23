@@ -129,9 +129,15 @@ export interface IModbusConnectionForm {
   baud: number;
   parity: number;
   stopBits: number;
-  txPin: number;
-  rxPin: number;
-  dePin: number;
+  channel: number;
+}
+
+export interface IModbusConnectionPins {
+  channel: number | null;
+  rxPin: number | null;
+  txPin: number | null;
+  dePin: number | null;
+  isConfigured: boolean;
 }
 
 export interface IModbusStatusItem {
@@ -142,14 +148,19 @@ export interface IModbusStatusItem {
 
 export interface IModbusConnectionCardProps {
   form: IModbusConnectionForm;
+  pinsWarning: string;
+  summary: string;
   status: IModbusStatusModel;
   isConnected: boolean;
+  canConnect: boolean;
   isDirty: boolean;
   isSettingsOpen: boolean;
   roles: IListItem<number>[];
   bauds: IListItem<number>[];
   parities: IListItem<number>[];
   stopBits: IListItem<number>[];
+  channelItems: IListItem<number>[];
+  channelName: string;
   statusItems: IModbusStatusItem[];
   roleName: string;
   baudName: string;
@@ -168,7 +179,7 @@ export interface IModbusConnectionCardEmits {
   parity: [item: IListItem<number>];
   'stop-bits': [item: IListItem<number>];
   address: [value: string];
-  pin: [key: 'tx' | 'rx' | 'de', value: string];
+  channel: [item: IListItem<number>];
 }
 
 export interface IModbusProfileToolbarProps {

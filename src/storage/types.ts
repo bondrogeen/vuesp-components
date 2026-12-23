@@ -8,6 +8,12 @@ export interface IStorageFile {
   isFile: boolean;
 }
 
+export interface IStorageFolder {
+  name: string;
+  // Full browser path including the adapter root segment, for example [root, 'docs'].
+  path: string[];
+}
+
 export type TStorageSource = 'fs' | 'sd';
 
 export type TStorageAction =
@@ -19,6 +25,8 @@ export type TStorageAction =
   | 'format32'
   | 'download'
   | 'remove';
+
+export type TStorageCardAction = TStorageAction | 'select';
 
 export interface IStorageFormatOption {
   fat: 16 | 32;
@@ -41,6 +49,22 @@ export interface IStorageBrowser {
   mainMenu: ComputedRef<IListItem<TStorageAction>[]>;
   fileMenu: (file: IStorageFile) => IListItem<TStorageAction>[];
 
+  // Selection is scoped to the current directory and holds selected names.
+  selection: Ref<string[]>;
+  selectedFiles: ComputedRef<IStorageFile[]>;
+  toggleSelect: (file: IStorageFile, selected?: boolean) => void;
+  selectAll: () => void;
+  clearSelection: () => void;
+
+  // The host runs bulk operations and confirmation dialogs through its own
+  // adapter/browser layer. downloadSelected ignores folders; removeSelected
+  // and moveSelected confirm before changing files and clear selection on
+  // success. listFolders returns child folders of the given browser path.
+  downloadSelected: () => void | Promise<void>;
+  removeSelected: () => void | Promise<void>;
+  moveSelected: (targetPath: string[]) => void | Promise<void>;
+  listFolders: (path: string[]) => Promise<IStorageFolder[]>;
+
   refresh: () => Promise<void>;
   navigate: (index: number) => void;
   open: (file: IStorageFile) => void;
@@ -58,6 +82,18 @@ export interface IStorageCardLabels {
   root: string;
   add: string;
   cancel: string;
+  cancelMove: string;
+  more: string;
+  select: string;
+  selectAll: string;
+  clearSelection: string;
+  selected: string;
+  download: string;
+  move: string;
+  remove: string;
+  moveTitle: string;
+  moveConfirm: string;
+  moveEmpty: string;
 }
 
 export type TStorageCardLocale = 'ru' | 'en';
@@ -80,4 +116,22 @@ export interface IStorageFolderDialogProps {
 
 export interface IStorageFolderDialogEmits {
   close: [];
+}
+
+export interface IStorageMoveDialogProps {
+  open: boolean;
+  title: string;
+  confirmText: string;
+  cancelText: string;
+  emptyText: string;
+  rootLabel: string;
+  rootPath: string[];
+  initialPath: string[];
+  excludedPaths: readonly string[][];
+  listFolders: (path: string[]) => Promise<IStorageFolder[]>;
+}
+
+export interface IStorageMoveDialogEmits {
+  close: [];
+  submit: [targetPath: string[]];
 }

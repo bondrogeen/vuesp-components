@@ -2,9 +2,21 @@
 import { computed, ref, watch } from 'vue';
 
 import SerialConsole from '@/components/serial/SerialConsole.vue';
+import VAlert from '@/components/ui/alert/VAlert.vue';
 import VSelect from '@/components/ui/select/VSelect.vue';
 import type { ISerialConsoleTransport, TSerialConsoleStatus } from '@/components/serial/types';
 import type { IListItem } from '@/types';
+import {
+  formatUartChannelLabel,
+  getActiveModbusUartChannel,
+  isSerialUartActive,
+} from '@/helpers';
+import {
+  getServiceUartChannels,
+  getUartName,
+  isServiceUartChannelBusy,
+  resolveServiceUart,
+} from './servicePins';
 import type { ISerialPort, IServiceSerialProps } from './types';
 
 const { context } = defineProps<IServiceSerialProps>();
@@ -21,8 +33,55 @@ interface IConsoleLabels {
 const onSend = send;
 
 send('SERIALPORT', { command: CMD.GET });
+send('MODBUS', { command: CMD.GET });
 
 const rs = computed(() => (context.main.serialport ?? {}) as ISerialPort);
+
+const ports = computed(() => Object.values(context.main.ports ?? {}));
+const channels = computed(() => getServiceUartChannels(ports.value));
+const modbusChannel = computed(() => getActiveModbusUartChannel(context.main.modbus));
+const selectedChannel = ref(0);
+const isSerialActive = computed(() => isSerialUartActive(rs.value));
+const activeChannel = computed(() => {
+  if (channels.value.length === 1) return channels.value[0].channel;
+  if (selectedChannel.value > 0 && channels.value.some((item) => item.channel === selectedChannel.value)) {
+    return selectedChannel.value;
+  }
+  return 0;
+});
+const isChannelBusy = computed(() =>
+  isServiceUartChannelBusy(activeChannel.value, modbusChannel.value),
+);
+const uartPins = computed(() => resolveServiceUart(ports.value, activeChannel.value));
+const canConnect = computed(
+  () => activeChannel.value > 0 && uartPins.value.isConfigured && !isChannelBusy.value,
+);
+const channelName = computed(() => {
+  if (activeChannel.value <= 0) return t('serial.notSelected');
+  const found = channels.value.find((item) => item.channel === activeChannel.value);
+  return formatUartChannelLabel(getUartName(context.pinMap, activeChannel.value), found);
+});
+const channelItems = computed<IListItem<number>[]>(() =>
+  channels.value.map((channel) => {
+    const name = formatUartChannelLabel(getUartName(context.pinMap, channel.channel), channel);
+    const suffix = isServiceUartChannelBusy(channel.channel, modbusChannel.value)
+      ? ` · ${t('serial.channelBusyShort')}`
+      : '';
+    return { name: `${name}${suffix}`, value: channel.channel };
+  }),
+);
+const channelLabel = computed(() => {
+  if (activeChannel.value <= 0) return t('serial.notSelected');
+  return channelItems.value.find((item) => item.value === activeChannel.value)?.name
+    ?? channelName.value;
+});
+const channelWarning = computed(() => {
+  if (!channels.value.length) return t('serial.configurePinsHint');
+  if (isChannelBusy.value) return t('serial.channelBusy');
+  if (activeChannel.value <= 0) return t('serial.channelNotSelected');
+  if (!uartPins.value.isConfigured) return t('serial.channelNotSelected');
+  return '';
+});
 
 const baud = ref(9600);
 const parity = ref(0);
@@ -51,11 +110,14 @@ watch(
     baud.value = value.baud;
     parity.value = value.parity;
     stopBits.value = value.stopBits;
+    selectedChannel.value = value.channel ?? 0;
   },
   { immediate: true },
 );
 
 const applyConfig = (open: boolean) => {
+  if (open && !canConnect.value) return;
+
   onSend('SERIALPORT', {
     command: CMD.SET,
     enabled: open ? 1 : 0,
@@ -70,20 +132,28 @@ const applyConfig = (open: boolean) => {
     txLen: 0,
     rx: Array.from({ length: 128 }, () => 0),
     tx: Array.from({ length: 128 }, () => 0),
+    channel: activeChannel.value,
   });
+};
+
+const onChannel = ({ value }: IListItem<number>) => {
+  if (isSerialActive.value) return;
+  if (isServiceUartChannelBusy(value, modbusChannel.value) || value === activeChannel.value) return;
+  selectedChannel.value = value;
+  applyConfig(false);
 };
 
 const onBaud = ({ value }: IListItem<number>) => {
   baud.value = value;
-  applyConfig(rs.value.status === 1);
+  applyConfig(isSerialActive.value);
 };
 const onParity = ({ value }: IListItem<number>) => {
   parity.value = value;
-  applyConfig(rs.value.status === 1);
+  applyConfig(isSerialActive.value);
 };
 const onStop = ({ value }: IListItem<number>) => {
   stopBits.value = value;
-  applyConfig(rs.value.status === 1);
+  applyConfig(isSerialActive.value);
 };
 
 const listeners = new Set<(bytes: Uint8Array) => void>();
@@ -163,37 +233,56 @@ const consoleLabels: IConsoleLabels = { usb: 'SERIAL', noPort: 'SERIAL' };
       :transport="transport"
       initial-line-ending="crlf"
       :storage-key="context.storageKey ?? 'vuesp:serial'"
+      :can-connect="canConnect"
     >
+      <template #banner>
+        <VAlert v-if="channelWarning" variant="warning">{{ channelWarning }}</VAlert>
+      </template>
       <template #header-actions>
         <div class="w-40 shrink-0">
-          <VSelect size="sm"
+          <VSelect
+            size="sm"
             hide-message
             :model-value="selectName(baudItems, baud)"
             :items="baudItems"
             :label="t('serial.baud')"
-            :disabled="rs.status === 1"
+            :disabled="isSerialActive"
             @change="onBaud"
           />
         </div>
       </template>
       <template #settings>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <VSelect size="sm"
-            hide-message
-            :model-value="selectName(parityItems, parity)"
-            :items="parityItems"
-            :label="t('serial.parity')"
-            :disabled="rs.status === 1"
-            @change="onParity"
-          />
-          <VSelect size="sm"
-            hide-message
-            :model-value="selectName(stopItems, stopBits)"
-            :items="stopItems"
-            label="Stop bits"
-            :disabled="rs.status === 1"
-            @change="onStop"
-          />
+        <div class="flex flex-col gap-4">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <VSelect
+              v-if="channels.length"
+              size="sm"
+              hide-message
+              :model-value="channelLabel"
+              :items="channelItems"
+              :label="t('serial.channel')"
+              :disabled="isSerialActive || channels.length === 1"
+              @change="onChannel"
+            />
+            <VSelect
+              size="sm"
+              hide-message
+              :model-value="selectName(parityItems, parity)"
+              :items="parityItems"
+              :label="t('serial.parity')"
+              :disabled="isSerialActive"
+              @change="onParity"
+            />
+            <VSelect
+              size="sm"
+              hide-message
+              :model-value="selectName(stopItems, stopBits)"
+              :items="stopItems"
+              :label="t('serial.stopBits')"
+              :disabled="isSerialActive"
+              @change="onStop"
+            />
+          </div>
         </div>
       </template>
     </SerialConsole>

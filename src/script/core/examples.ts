@@ -10,7 +10,7 @@ export const BYTECODE_EXAMPLES: readonly BytecodeExample[] = [
     name: 'boot',
     source: `log('boot', $info.firmware);
 $p13 = 128;
-wait(500ms);
+wait(500);
 $p13 = 0;
 log('boot done');
 `,
@@ -20,9 +20,9 @@ log('boot done');
     source: `$u0 = 0;
 while ($u0 < 5) {
   $p13 = 255;
-  wait(500ms);
+  wait(500);
   $p13 = 0;
-  wait(500ms);
+  wait(500);
   $u0 = $u0 + 1;
 }
 `,
@@ -47,7 +47,7 @@ while ($u0 < 5) {
 while ($u0 <= 5) {
   log('counter', $u0);
   $u0 = $u0 + 1;
-  wait(1s);
+  wait(1000);
 }
 log('done');
 `,
@@ -128,7 +128,7 @@ while (1) {
   if ($f0 > 30.0) { $p13 = 255; }
   if ($f0 < 27.0) { $p13 = 0; }
   log('temp', $f0, $u0, $p13);
-  wait(2s);
+  wait(2000);
 }
 `,
   },
@@ -146,7 +146,7 @@ while (1) {
     $p12 = 0;
   }
   log('adc', $u0, $p12);
-  wait(500ms);
+  wait(500);
 }
 `,
   },
@@ -179,7 +179,7 @@ while (1) {
   $u0 = $u0 + 1;
   $p14 = $p14 > 0 ? 0 : 255;
   log('beat', $u0);
-  wait(1s);
+  wait(1000);
 }
 `,
   },

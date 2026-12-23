@@ -1,5 +1,5 @@
 {
-  "version": "6.6.0",
+  "version": "7.0.0",
   "name": "vuesp-components",
   "type": "module",
   "main": "./dist/index.es.js",
@@ -98,7 +98,7 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "npm run clean && vue-tsc -b && vite build && cp src/assets/theme.css dist/theme.css",
+    "build": "npm run clean && vue-tsc -b && vite build && node scripts/fix-dts-aliases.mjs && cp src/assets/theme.css dist/theme.css",
     "preview": "vite preview",
     "eslint": "eslint --fix",
     "lint": "eslint src",

@@ -1,26 +1,33 @@
 <template>
   <VCard variant="glass" padding="none" :class="compact ? '' : 'relative'">
-    <div class="flex flex-wrap items-center gap-3 border-b border-gray-light-10/70 px-3 py-2.5 dark:border-white/10">
-      <div class="flex items-center gap-2">
-        <span class="size-2.5 rounded-full" :class="statusDotClass" />
-        <span class="text-sm font-medium">{{ statusText }}</span>
-      </div>
-      <span class="hidden h-4 w-px bg-gray-light-10/70 dark:bg-white/10 sm:block" />
-      <span class="min-w-0 truncate font-mono text-xs text-gray-dark-25 dark:text-gray-main">
-        {{ portLabel ? `${labels.usb} ${portLabel}` : labels.noPort }}
-      </span>
-      <div class="ml-auto flex flex-wrap items-center gap-2">
+    <ModuleHeader
+      :status-dot-class="statusDotClass"
+      :status-text="statusText"
+      :summary="portLabel ? `${labels.usb} ${portLabel}` : labels.noPort"
+      :is-settings-open="settingsOpen"
+      :settings-label="labels.settings"
+      @toggle-settings="settingsOpen = !settingsOpen"
+    >
+      <template #actions>
         <slot name="header-actions" />
-        <VButton v-if="caps.connection !== false" size="sm" :color="connected ? 'red' : 'blue'" :variant="connected ? 'outline' : 'solid'" @click="onConnect">
+        <VButton
+          v-if="caps.connection !== false"
+          size="sm"
+          :color="connected ? 'red' : 'blue'"
+          :variant="connected ? 'outline' : 'solid'"
+          :disabled="!connected && !canConnect"
+          @click="onConnect"
+        >
           {{ connected ? labels.disconnect : labels.connect }}
         </VButton>
-        <VButton size="sm" type="icon" variant="ghost" color="gray" :title="labels.settings" :aria-label="labels.settings" @click="settingsOpen = !settingsOpen">
-          <VIcon name="settings" :size="17" />
-        </VButton>
-      </div>
+      </template>
+    </ModuleHeader>
+
+    <div v-if="$slots.banner" class="border-b border-gray-light-10/70 px-4 py-3 dark:border-white/10">
+      <slot name="banner" />
     </div>
 
-    <div v-if="settingsOpen" class="border-b border-gray-light-10/70 px-3 py-3 dark:border-white/10">
+    <div v-if="settingsOpen" class="border-b border-gray-light-10/70 px-4 py-3 dark:border-white/10">
       <slot name="settings" />
 
       <div v-if="$slots['settings-actions'] || onApply || onReset" class="mt-3">
@@ -425,6 +432,7 @@ import type {
   TSerialConsoleLineEnding,
 } from '@/components/serial/types';
 
+import ModuleHeader from '@/components/module/ModuleHeader.vue';
 import VButton from '@/components/ui/button/VButton.vue';
 import VCard from '@/components/ui/card/VCard.vue';
 import VCheckbox from '@/components/ui/checkbox/VCheckbox.vue';
@@ -444,6 +452,7 @@ const props = withDefaults(defineProps<ISerialConsoleProps>(), {
   locale: 'ru',
   maxLines: 500,
   compact: false,
+  canConnect: true,
   dirty: false,
 });
 

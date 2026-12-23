@@ -173,6 +173,7 @@ export interface ISerialConsoleProps {
   initialLineEnding?: TSerialConsoleLineEnding;
   storageKey?: string;
   compact?: boolean;
+  canConnect?: boolean;
   dirty?: boolean;
   onApply?: () => void;
   onReset?: () => void;

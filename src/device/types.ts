@@ -1,3 +1,5 @@
+import type { IModbus } from './modbus/types';
+
 export interface IPort {
   key?: number;
   gpio: number;
@@ -13,6 +15,9 @@ export interface IPort {
   empty: number;
   valueOld: number;
   pressStart: number;
+  role: number;
+  channel: number;
+  owner: number;
 }
 
 export interface IDeviceEnums {
@@ -38,6 +43,21 @@ export interface ISerialPort {
   txLen: number;
   rx: number[];
   tx: number[];
+  channel: number;
+}
+
+export interface II2c extends Record<string, unknown> {
+  key?: number;
+  command: number;
+  status: number;
+  address: number;
+  reg: number;
+  flags: number;
+  length: number;
+  reserved: number;
+  elapsed: number;
+  data: number[];
+  frequencyKhz: number;
 }
 
 export interface ISettings {
@@ -68,6 +88,52 @@ export interface ISettings {
 export interface IDeviceServiceFeatures {
   ethernet?: boolean;
   discovery?: boolean;
+  i2c?: boolean;
+  serial?: boolean;
+  modbus?: boolean;
+  usb?: boolean;
+}
+
+export interface IDeviceServiceI2cMap {
+  supported: boolean;
+  frequencies: readonly number[];
+}
+
+export interface IDeviceServiceUart {
+  id: number;
+  name: string;
+  system: boolean;
+  rx: boolean;
+  tx: boolean;
+  txOnly: boolean;
+}
+
+export interface IDeviceServicePin {
+  gpio: number;
+  capabilities: readonly string[];
+  reserved: boolean;
+  reason: string | null;
+  note?: string;
+}
+
+export interface IDeviceServicePinMap {
+  i2c?: IDeviceServiceI2cMap;
+  uarts: readonly IDeviceServiceUart[];
+  pins: readonly IDeviceServicePin[];
+}
+
+export interface IServiceUartPins {
+  channel: number | null;
+  rxPin: number | null;
+  txPin: number | null;
+  dePin: number | null;
+  isConfigured: boolean;
+}
+
+export interface IServiceI2cPins {
+  sda: number | null;
+  scl: number | null;
+  isConfigured: boolean;
 }
 
 export interface IDeviceInfo {
@@ -97,6 +163,8 @@ export interface IDeviceInfo {
 export interface IDeviceServiceState {
   ports: Record<string, IPort>;
   serialport?: ISerialPort;
+  i2c?: II2c;
+  modbus?: IModbus;
   info?: IDeviceInfo;
   settings?: ISettings;
   [key: string]: unknown;
@@ -146,6 +214,8 @@ export interface IDeviceServiceContext {
   files?: IDeviceFilesApi;
   settings?: ISettings;
   features?: IDeviceServiceFeatures;
+  board?: string;
+  pinMap?: IDeviceServicePinMap;
   onFlash?: (body: FormData) => Promise<unknown>;
   onShowInfo?: () => void;
   onMessages?: (listener: (key: string, data?: unknown) => void) => () => void;
@@ -169,6 +239,10 @@ export interface IServiceSerialProps {
   context: IDeviceServiceContext & { storageKey?: string };
 }
 
+export interface IServiceI2cProps {
+  context: IDeviceServiceContext;
+}
+
 export interface IServiceStorageProps {
   context: IDeviceServiceContext & {
     onFiles: (listener: (file: IFileEntry) => void) => () => void;
@@ -184,3 +258,5 @@ export interface IServiceSettingsProps {
     setLocale: (locale: string) => void;
   };
 }
+
+export type { II2cPins } from '@/helpers/i2c';

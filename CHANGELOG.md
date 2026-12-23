@@ -1,5 +1,39 @@
 # Changelog
 
+## 7.0.0 — 2026-12-23
+
+### Breaking
+
+- `wait()` syntax changed: milliseconds are the default (`wait(1000)`), and
+  the unit is an optional string second argument (`wait(2, 's')`, `wait(500, 'ms')`,
+  `wait(5, 'm')`, `wait(1, 'h')`). The old suffix form without quotes no longer
+  parses. The value must be an integer in `0..0xffffffff`.
+- `IStorageBrowser` now owns selection and bulk operations:
+  `selection`, `selectedFiles`, `toggleSelect`, `selectAll`, `clearSelection`,
+  `downloadSelected`, `removeSelected`, `moveSelected` and `listFolders`.
+
+### Added
+
+- `StorageCard`: selection checkboxes, select-all, desktop `Shift`/`Ctrl`/`Cmd`
+  clicks, mobile selection mode from the menu, bulk actions panel
+  (download/move/delete/clear), native file opening through `browser.open(file)`
+  and a folder picker dialog for moving selected items.
+- `StorageCard`: file list height is fixed to `60dvh` (min `260px`) with an
+  internal scroll container that resets to the top on directory change.
+- `StorageMoveDialog`: folder picker that excludes selected folders and their
+  descendants.
+- Canonical `printer`/`decompiler` output for `wait` is `wait(1000)`.
+
+### Changed
+
+- `BYTECODE_EXAMPLES`, script editor suggestions and docs use the new `wait()`
+  syntax.
+
+### Fixed
+
+- `VDropdown`/`VSelect`: the desktop panel is teleported to `body` with fixed
+  positioning, so it no longer renders under `VCard`/`.glass-inset` layers.
+
 ## 6.6.0 — 2026-12-13
 
 ### Added

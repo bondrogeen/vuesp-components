@@ -2,7 +2,7 @@ import type { ISuggestion } from '../types';
 
 export const DEFAULT_SUGGESTIONS: ISuggestion[] = [
   { label: 'if', type: 'word', insert: 'if:${$u0<10};\n\nelse;\n\nend;', detail: 'if:${$u0<10};else;end;' },
-  { label: 'while', type: 'word', insert: '$u0=0;\nwhile:${$u0<10};\nlog($u0);\n$u0=$u0+1;\nwait(1s);\nend;', detail: 'while:${$u0<2}; end;' },
+  { label: 'while', type: 'word', insert: '$u0=0;\nwhile:${$u0<10};\nlog($u0);\n$u0=$u0+1;\nwait(1000);\nend;', detail: 'while:${$u0<2}; end;' },
 
   {
     label: 'udp',
@@ -19,7 +19,7 @@ export const DEFAULT_SUGGESTIONS: ISuggestion[] = [
     description: 'Smoothly change a PWM or DAC port value over the given time in milliseconds.',
   },
   { label: 'on', type: 'func', insert: "on('${event}');\n\nend;", detail: 'event(name: string)' },
-  { label: 'wait', type: 'func', insert: 'wait(${1s});', detail: 'wait(10ms | 1s | 1m | 1h)' },
+  { label: 'wait', type: 'func', insert: 'wait(${1000});', detail: 'wait(1000) | wait(2, \'s\')' },
   { label: 'log', type: 'func', insert: "log(${});", detail: 'log(text: string | number)' },
   { label: 'len', type: 'func', insert: 'len(${$a0});', detail: 'len(arr: array)' },
   { label: 'set', type: 'func', insert: 'set(${$a0},${2},${10});', detail: 'set(arr: array, index: number, value: number)' },

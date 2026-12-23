@@ -3,9 +3,11 @@ import { computed } from 'vue';
 
 import VSelect from '@/components/ui/select/VSelect.vue';
 import VSwitch from '@/components/ui/switch/VSwitch.vue';
+import type { IListItem } from '@/types';
+import { isServicePort } from '../servicePins';
 import type {
   IGpioInterrupt,
-  IGpioMode,
+  IGpioModeOption,
   IGpioPortSettingsEmits,
   IGpioPortSettingsProps,
 } from './types';
@@ -19,22 +21,33 @@ import {
   isInputPort,
 } from './helpers';
 
-const { port, t } = defineProps<IGpioPortSettingsProps>();
+const {
+  port,
+  t,
+  modeItems: providedModeItems,
+  modeLabel: providedModeLabel,
+  pinMap,
+} = defineProps<IGpioPortSettingsProps>();
 
 const emit = defineEmits<IGpioPortSettingsEmits>();
 
-const modeItems = computed(() => getAvailableModes(port));
-const hasModeChoice = computed(() => modeItems.value.length > 1);
-const modeLabel = computed(() => getModeLabel(port) || '—');
+const modeItems = computed<IGpioModeOption[]>(() => {
+  if (providedModeItems?.length) return providedModeItems;
+  return getAvailableModes(port, pinMap);
+});
+const modeLabel = computed(() => providedModeLabel || getModeLabel(port) || '—');
+const hasModeChoice = computed(() => modeItems.value.length > 1 || isServicePort(port));
 const modeDescription = computed(() => {
-  const key = getModeDescriptionKey(port);
+  const matched = modeItems.value.find((item) => item.name === modeLabel.value);
+  if (matched?.descriptionKey) return t(matched.descriptionKey);
 
+  const key = getModeDescriptionKey(port);
   return key ? t(key) : '';
 });
 const interruptLabel = computed(() => getInterruptLabel(port));
 const showButton = computed(() => isInputPort(port) && port.interrupt === GPIO_INTERRUPT_CHANGE);
 
-const onMode = (item: IGpioMode) => emit('mode', port, item.value);
+const onMode = (item: IListItem<number>) => emit('mode', port, item.value);
 const onInterrupt = (item: IGpioInterrupt) => emit('interrupt', port, item.value);
 const onIsButton = (value: boolean) => emit('isButton', port, value);
 </script>
@@ -77,6 +90,4 @@ const onIsButton = (value: boolean) => emit('isButton', port, value);
       @update:model-value="onIsButton"
     />
   </div>
-
-  <p class="mt-4 text-xs text-gray-dark-25 dark:text-gray-main">{{ t('gpio.applyHint') }}</p>
 </template>

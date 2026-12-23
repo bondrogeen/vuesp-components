@@ -48,7 +48,7 @@ import type {
   Stmt,
   VarSlot,
 } from './types';
-import { getConfiguredManifest } from './types';
+import { getConfiguredManifest, WAIT_MAX_MS, WAIT_UNIT_MS } from './types';
 
 export const KIND_INT = 0;
 export const KIND_UINT = 1;
@@ -644,23 +644,28 @@ export class BytecodeCompiler {
   }
 
   private waitMilliseconds(call: CallExpr): number {
-    if (call.args.length !== 2) {
-      throw new ScriptError('E_WAIT', 'wait() expects a number and a unit', call.pos);
+    if (call.args.length < 1 || call.args.length > 2) {
+      throw new ScriptError('E_WAIT', 'wait() expects a duration in milliseconds or a value and unit', call.pos);
     }
     const [valueArg, unitArg] = call.args;
     if (valueArg.kind !== 'number' || valueArg.isFloat || !Number.isInteger(valueArg.value)) {
       throw new ScriptError('E_WAIT', 'wait() value must be an integer literal', valueArg.pos);
     }
-    if (unitArg.kind !== 'string') {
-      throw new ScriptError('E_WAIT', 'wait() unit must be a literal', unitArg.pos);
+    if (valueArg.value < 0 || valueArg.value > WAIT_MAX_MS) {
+      throw new ScriptError('E_WAIT', 'wait duration is out of range', call.pos);
     }
-    const multiplier =
-      unitArg.value === 'ms' ? 1 : unitArg.value === 's' ? 1000 : unitArg.value === 'm' ? 60000 : unitArg.value === 'h' ? 3600000 : 0;
-    if (multiplier === 0) {
-      throw new ScriptError('E_WAIT', `invalid wait unit '${unitArg.value}'`, unitArg.pos);
+    let multiplier = 1;
+    if (unitArg) {
+      if (unitArg.kind !== 'string') {
+        throw new ScriptError('E_WAIT', 'wait() unit must be a string literal', unitArg.pos);
+      }
+      multiplier = WAIT_UNIT_MS[unitArg.value] ?? 0;
+      if (multiplier === 0) {
+        throw new ScriptError('E_WAIT', `invalid wait unit '${unitArg.value}'`, unitArg.pos);
+      }
     }
     const ms = valueArg.value * multiplier;
-    if (ms < 0 || ms > 0xffffffff) {
+    if (!Number.isSafeInteger(ms) || ms < 0 || ms > WAIT_MAX_MS) {
       throw new ScriptError('E_WAIT', 'wait duration is out of range', call.pos);
     }
     return ms;

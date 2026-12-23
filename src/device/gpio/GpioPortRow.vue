@@ -15,14 +15,14 @@ import {
 import GpioModeBadges from './GpioModeBadges.vue';
 import GpioPortValue from './GpioPortValue.vue';
 
-const { port, isExpanded = false, panelId, t } = defineProps<IGpioPortRowProps>();
+const { port, isExpanded = false, panelId, t, pinMap } = defineProps<IGpioPortRowProps>();
 
 const emit = defineEmits<IGpioPortRowEmits>();
 
 const role = computed(() => getPortRole(port));
 const roleStyle = computed(() => getRoleStyle(role.value));
 const ledClass = computed(() => getLedClass(port));
-const isExpandable = computed(() => hasPortSettings(port));
+const isExpandable = computed(() => hasPortSettings(port, pinMap));
 const showValue = computed(() => isValueVisible(port));
 const controls = computed(() => panelId ?? `gpio-port-${port.gpio}`);
 
@@ -51,8 +51,8 @@ const onValue = (target: IPort, value: number) => emit('value', target, value);
           GPIO <span class="text-gray-dark-30 dark:text-white">{{ port.gpio }}</span>
         </span>
 
-        <GpioModeBadges class="md:hidden" :port="port" :t="t" compact />
-        <GpioModeBadges class="hidden md:flex" :port="port" :t="t" />
+        <GpioModeBadges class="md:hidden" :port="port" :pin-map="pinMap" :t="t" compact />
+        <GpioModeBadges class="hidden md:flex" :port="port" :pin-map="pinMap" :t="t" />
       </div>
 
       <GpioPortValue v-if="showValue" class="col-span-2 md:col-span-1" :port="port" :t="t" @value="onValue" />

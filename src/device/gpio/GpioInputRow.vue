@@ -29,6 +29,9 @@ const port = computed<IPort>(() => ({
   empty: 0,
   valueOld: 0,
   pressStart: 0,
+  role: 0,
+  channel: 0,
+  owner: 0,
 }));
 
 const controls = computed(() => panelId ?? `gpio-input-${input.index}`);
