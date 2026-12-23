@@ -117,7 +117,7 @@ class Decompiler {
   private readonly manifest: CapabilityManifest;
   private readonly blocksByStart = new Map<number, BlockEntry[]>();
   private readonly sortedBlocks: BlockEntry[];
-  private handlerArgNames: readonly string[] = [];
+  private handlerArgNames: string[] | null = null;
 
   constructor(container: BytecodeContainer, manifest: CapabilityManifest) {
     this.container = container;
@@ -138,12 +138,15 @@ class Decompiler {
     for (const handler of this.container.handlers) {
       const end = handler.end > handler.entry ? handler.end - 1 : handler.entry;
       const event = constantAsString(this.container, handler.nameConst);
-      const argNames = getEventArgNames(event);
+      const argNames = [...getEventArgNames(event)];
       this.handlerArgNames = argNames;
       const body = [...this.decompileStatements(handler.entry, end)];
-      this.handlerArgNames = [];
       while (body.length > 0 && body[body.length - 1].kind === 'return') body.pop();
-      const params: OnParam[] = argNames.map((name) => ({ name, pos: this.pos(handler.entry) }));
+      const params: OnParam[] = argNames.map((name) => ({
+        name,
+        pos: this.pos(handler.entry),
+      }));
+      this.handlerArgNames = null;
       handlers.push({
         kind: 'on',
         event,
@@ -765,12 +768,34 @@ class Decompiler {
     return { type: 'p', index, encoded: 0 };
   }
 
+  private eventArgName(index: number, offset: number): string {
+    const names = this.handlerArgNames;
+    if (!names) {
+      throw new ScriptError(
+        'E_DECOMPILE',
+        `event argument ${index} used outside a handler`,
+        this.pos(offset),
+      );
+    }
+    while (names.length <= index) {
+      const nextIndex = names.length;
+      let name = `param${nextIndex}`;
+      let suffix = 1;
+      while (names.includes(name)) name = `param${nextIndex}_${suffix++}`;
+      names.push(name);
+    }
+    return names[index];
+  }
+
   private varExpr(varid: number, offset: number): Expr {
     const slot = this.varSlot(varid);
-    const argName = slot.type === 'e' ? this.handlerArgNames[slot.index] : undefined;
+    const name =
+      slot.type === 'e'
+        ? this.eventArgName(slot.index, offset)
+        : `$${slot.type}${slot.index}`;
     return {
       kind: 'var',
-      name: argName ?? `$${slot.type}${slot.index}`,
+      name,
       slot,
       pos: this.pos(offset),
     };
@@ -788,10 +813,13 @@ class Decompiler {
 
   private varLValue(varid: number, offset: number): LValue {
     const slot = this.varSlot(varid);
-    const argName = slot.type === 'e' ? this.handlerArgNames[slot.index] : undefined;
+    const name =
+      slot.type === 'e'
+        ? this.eventArgName(slot.index, offset)
+        : `$${slot.type}${slot.index}`;
     return {
       kind: 'var',
-      name: argName ?? `$${slot.type}${slot.index}`,
+      name,
       slot,
       pos: this.pos(offset),
     };

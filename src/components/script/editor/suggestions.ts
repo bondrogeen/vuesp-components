@@ -18,7 +18,7 @@ export const DEFAULT_SUGGESTIONS: ISuggestion[] = [
     detail: 'fade(gpio:number, value:number, time:number) => boolean',
     description: 'Smoothly change a PWM or DAC port value over the given time in milliseconds.',
   },
-  { label: 'on', type: 'func', insert: "on('${event}');\n\nend;", detail: 'event(name: string)' },
+  { label: 'on', type: 'func', insert: "on('${event}', (${params}) => {\n  \n});", detail: 'on(event: string, handler: (params) => {})' },
   { label: 'wait', type: 'func', insert: 'wait(${1000});', detail: 'wait(1000) | wait(2, \'s\')' },
   { label: 'log', type: 'func', insert: "log(${});", detail: 'log(text: string | number)' },
   { label: 'len', type: 'func', insert: 'len(${$a0});', detail: 'len(arr: array)' },
@@ -28,16 +28,15 @@ export const DEFAULT_SUGGESTIONS: ISuggestion[] = [
   { label: 'chr', type: 'func', insert: 'chr(${65});', detail: 'chr(v: number)' },
 
   { label: 'btn', type: 'event', detail: 'Change state ' },
-  { label: 'btn_c', type: 'event', detail: 'Count click button <br>$e0=gpio:number<br>$e1=value:number<br>$e2=type?:number' },
-  { label: 'btn_l', type: 'event', detail: 'Long press of the button <br>$e0=gpio:number<br>$e1=value:number' },
-  { label: 'btn_r', type: 'event', detail: 'Repeat while holding the button <br>$e0=gpio:number<br>$e1=value:number' },
+  { label: 'btn_c', type: 'event', detail: 'Count click button <br>gpio:number, value:number, count?:number' },
+  { label: 'btn_l', type: 'event', detail: 'Long press of the button <br>gpio:number, value:number' },
+  { label: 'btn_r', type: 'event', detail: 'Repeat while holding the button <br>gpio:number, value:number' },
 
   { label: '$u', type: 'var', insert: '$u${0}', detail: 'var (uint) ' },
   { label: '$i', type: 'var', insert: '$i${0}', detail: 'var (int)' },
   { label: '$f', type: 'var', insert: '$f${0}', detail: 'var (float)' },
   { label: '$s', type: 'var', insert: '$s${0}', detail: 'var (string)' },
   { label: '$a', type: 'var', insert: '$a${0}', detail: 'var (array)' },
-  { label: '$e', type: 'var', insert: '$e${0}', detail: 'var event' },
   { label: '$c', type: 'var', insert: '$c${0}', detail: 'var call' },
   { label: '$p', type: 'var', insert: '$p${0}', detail: 'gpio' },
 ];

@@ -8,6 +8,9 @@
   the unit is an optional string second argument (`wait(2, 's')`, `wait(500, 'ms')`,
   `wait(5, 'm')`, `wait(1, 'h')`). The old suffix form without quotes no longer
   parses. The value must be an integer in `0..0xffffffff`.
+- Event handlers use only the arrow form with named parameters:
+  `on('event', (param1, param2) => { ... })`. The low-level `on('event')`
+  block form with `$eN` slots has been removed.
 - `IStorageBrowser` now owns selection and bulk operations:
   `selection`, `selectedFiles`, `toggleSelect`, `selectAll`, `clearSelection`,
   `downloadSelected`, `removeSelected`, `moveSelected` and `listFolders`.

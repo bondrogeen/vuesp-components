@@ -207,33 +207,37 @@ export class Parser {
     this.expect('(');
     const event = this.expectKind('string');
 
-    if (this.eat(',')) {
-      this.expect('(');
-      const params: OnParam[] = [];
-      if (!this.at(')')) {
-        do {
-          const name = this.expectKind('identifier');
-          params.push({ name: name.value, pos: name.pos });
-        } while (this.eat(','));
+    if (!this.eat(',')) {
+      if (this.at(')')) {
+        throw new ScriptError(
+          'E_EVENT_SYNTAX',
+          `on('${event.value}') requires an arrow function: on('${event.value}', (...) => { ... })`,
+          event.pos,
+        );
       }
       this.expect(')');
-      this.expect('=>');
-
-      const scope = new Map<string, number>();
-      for (let i = 0; i < params.length; i++) scope.set(params[i].name, i);
-      const previous = this.handlerScope;
-      this.handlerScope = scope;
-      const body = this.parseBlock();
-      this.handlerScope = previous;
-      this.expect(')');
-      this.skipSemicolons();
-      return { kind: 'on', event: event.value, params, body, pos: start };
     }
 
+    this.expect('(');
+    const params: OnParam[] = [];
+    if (!this.at(')')) {
+      do {
+        const name = this.expectKind('identifier');
+        params.push({ name: name.value, pos: name.pos });
+      } while (this.eat(','));
+    }
     this.expect(')');
+    this.expect('=>');
+
+    const scope = new Map<string, number>();
+    for (let i = 0; i < params.length; i++) scope.set(params[i].name, i);
+    const previous = this.handlerScope;
+    this.handlerScope = scope;
     const body = this.parseBlock();
+    this.handlerScope = previous;
+    this.expect(')');
     this.skipSemicolons();
-    return { kind: 'on', event: event.value, params: [], body, pos: start };
+    return { kind: 'on', event: event.value, params, body, pos: start };
   }
 
   private parseReturn(): Stmt {
@@ -380,6 +384,13 @@ export class Parser {
       if (token.value.startsWith('$')) {
         const slot = parseSlot(token.value);
         if (slot) {
+          if (slot.type === 'e') {
+            throw new ScriptError(
+              'E_EVENT_SLOT',
+              `use named handler parameters instead of ${token.value}`,
+              token.pos,
+            );
+          }
           const varExpr: VarExpr = {
             kind: 'var',
             name: token.value,

@@ -191,11 +191,8 @@ function printStmt(stmt: Stmt, level: number): string {
     case 'while':
       return `${indent(level)}while (${printExpr(stmt.cond)}) ${printBlock(stmt.body, level)}\n`;
     case 'on': {
-      if (stmt.params.length > 0) {
-        const args = stmt.params.map((param) => param.name).join(', ');
-        return `${indent(level)}on(${escapeString(stmt.event)}, (${args}) => ${printBlock(stmt.body, level)});\n`;
-      }
-      return `${indent(level)}on(${escapeString(stmt.event)}) ${printBlock(stmt.body, level)}\n`;
+      const args = stmt.params.map((param) => param.name).join(', ');
+      return `${indent(level)}on(${escapeString(stmt.event)}, (${args}) => ${printBlock(stmt.body, level)});\n`;
     }
     case 'return':
       return `${indent(level)}return;\n`;
