@@ -5,7 +5,7 @@
         <VTabs class="flex-auto min-h-75" :value="0" :items="tabs">
           <template #tab-0>
             <div class="flex-auto gap-x-2 order-1">
-              <VTextField v-model="item.id" label="ID" :message="isFindId ? $t('used') : ''">
+              <VTextField v-model="item.id" label="ID" :error="isFindId ? $t('used') : undefined">
                 <template v-if="!isArgs" #icon>
                   <VButton variant="ghost" @click="onCheckId">
                     <VIcon name="search" class="size-5" />
@@ -151,7 +151,11 @@ const item: Ref<IDashboardItem> = ref({
 
 const dialog = ref(false);
 const isNew = computed(() => Boolean(!data?.id));
-const isFindId = computed(() => Boolean(items.filter((i) => i.id !== data?.id).find((i) => i.id === item?.value.id)));
+const isFindId = computed(() => {
+  const id = item.value.id.trim();
+  if (!id) return false;
+  return items.some((i) => i.id !== data?.id && i.id.trim() === id);
+});
 const isSet = computed(() => item.value.type === 'info');
 const isArgs = computed(() => item.value.args?.length);
 const isArgsDisabled = computed(() => item.value.args.length > 3);

@@ -167,12 +167,6 @@ const onSelectAll = (checked: boolean) => {
   else props.browser.clearSelection();
 };
 
-const onClearSelection = () => {
-  anchorName.value = null;
-  selectMode.value = false;
-  props.browser.clearSelection();
-};
-
 const onRowClick = (file: IStorageFile, event: MouseEvent) => {
   if (selectMode.value) {
     if (event.shiftKey) selectRangeTo(file);
@@ -285,57 +279,49 @@ const onRemove = () => {
         </div>
       </div>
 
-      <div class="mb-2 flex flex-wrap items-center gap-2">
+      <div class="mb-2 flex h-8 items-center gap-2">
         <VCheckbox
           :model-value="allSelected"
           :disabled="!sortedFiles.length"
+          class="shrink-0"
           @update:model-value="onSelectAll"
         >
           {{ allSelected ? text.clearSelection : text.selectAll }}
         </VCheckbox>
 
         <template v-if="showBulkPanel">
-          <span class="text-sm text-gray-main">{{ selectedText }}</span>
+          <span class="min-w-0 flex-1 truncate text-sm text-gray-main">{{ selectedText }}</span>
 
-          <div class="ml-auto flex flex-wrap items-center gap-2">
+          <div class="flex shrink-0 items-center gap-1">
             <VButton
-              size="sm"
-              color="cyan"
-              variant="soft"
+              type="icon"
+              size="xs"
               :disabled="!canDownload"
               :title="text.download"
+              :aria-label="text.download"
               @click="onDownload"
             >
-              {{ text.download }}
+              <VIcon name="download" class="size-3.5 text-cyan-main" />
             </VButton>
 
             <VButton
-              size="sm"
-              color="blue"
-              variant="soft"
+              type="icon"
+              size="xs"
               :title="text.move"
+              :aria-label="text.move"
               @click="onMove"
             >
-              {{ text.move }}
+              <VIcon name="arrow-right" class="size-3.5 text-blue-main" />
             </VButton>
 
             <VButton
-              size="sm"
-              color="red"
-              variant="soft"
+              type="icon"
+              size="xs"
               :title="text.remove"
+              :aria-label="text.remove"
               @click="onRemove"
             >
-              {{ text.remove }}
-            </VButton>
-
-            <VButton
-              size="sm"
-              variant="ghost"
-              :title="text.clearSelection"
-              @click="onClearSelection"
-            >
-              {{ text.clearSelection }}
+              <VIcon name="trash" class="size-3.5 text-red-main" />
             </VButton>
           </div>
         </template>
@@ -348,10 +334,7 @@ const onRemove = () => {
           <VList v-slot="{ item: file }" :items="sortedFiles">
             <div
               class="flex min-w-0 flex-1 items-center rounded-md transition-shadow"
-              :class="[
-                file.isDir && dragTarget === file.name ? 'ring-2 ring-cyan-400/70' : '',
-                isSelected(file) ? 'bg-cyan-main/10' : '',
-              ]"
+              :class="file.isDir && dragTarget === file.name ? 'ring-2 ring-cyan-400/70' : ''"
               draggable="true"
               @click="onRowClick(file, $event)"
               @dragstart="props.browser.dragStart($event, file)"
@@ -359,7 +342,7 @@ const onRemove = () => {
               @dragleave="onRowDragLeave(file)"
               @drop="onRowDrop(file, $event)"
             >
-              <div class="mr-2 shrink-0" @click.stop>
+              <div class="mr-2 flex shrink-0 items-center" @click.stop>
                 <VCheckbox
                   :model-value="isSelected(file)"
                   @update:model-value="onToggleFile(file, $event)"

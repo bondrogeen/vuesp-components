@@ -14,7 +14,12 @@ export interface IVListObjectProps {
   path?: string;
   onlyValue?: boolean;
   canAdd?: (path: string) => boolean;
+  removable?: boolean;
+  labels?: Record<string, string>;
+  defaultExpandedPaths?: string[];
+  pathParts?: string[];
 }
 export interface IVListObjectEmits {
   (e: 'click', data: IVListObjectReturnData): void;
+  (e: 'delete', data: IVListObjectReturnData): void;
 }

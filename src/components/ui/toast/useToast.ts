@@ -2,7 +2,7 @@ import { reactive } from 'vue';
 
 import type { IToastItem, IToastOptions, TToastVariant } from '@/components/ui/toast/types';
 
-const DEFAULT_DURATION = 4000;
+const DEFAULT_DURATION = 0;
 const MAX_TOASTS = 4;
 
 const timers = new Map<number, ReturnType<typeof setTimeout>>();
@@ -21,12 +21,19 @@ const clearTimer = (id: number) => {
 };
 
 export const remove = (id: number) => {
+  clearTimer(id);
+
   const index = toasts.findIndex((toast) => toast.id === id);
 
   if (index === -1) return;
 
   toasts.splice(index, 1);
-  clearTimer(id);
+};
+
+export const clear = () => {
+  timers.forEach((timer) => clearTimeout(timer));
+  timers.clear();
+  toasts.splice(0, toasts.length);
 };
 
 export const push = (options: IToastOptions = {}): number => {
@@ -78,6 +85,7 @@ export const useToast = () => ({
   toasts,
   push,
   remove,
+  clear,
   success,
   error,
   info,

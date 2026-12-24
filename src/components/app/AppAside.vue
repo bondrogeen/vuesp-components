@@ -6,9 +6,9 @@
   >
     <div :class="isSidebar ? 'justify-center' : 'justify-between'" class="sidebar-header flex items-center gap-2 border-b border-gray-light-10/60 pt-6 pb-6 justify-between dark:border-white/5">
       <router-link to="/">
-        <VIconLogoMini v-if="isSidebar" class="h-7 text-cyan-main" />
+        <VIconLogoMini v-if="isSidebar" class="h-7 text-cyan-main" :mono="logoMono" />
 
-        <VIconLogo v-else class="h-7 text-cyan-main" />
+        <VIconLogo v-else class="h-7 text-cyan-main" :mono="logoMono" />
       </router-link>
     </div>
 
@@ -24,7 +24,7 @@ import type { IAppAsideProps, IAppAsideEmits } from '@/components/app/types';
 import VIconLogo from '@/components/ui/icon/VIconLogo.vue';
 import VIconLogoMini from '@/components/ui/icon/VIconLogoMini.vue';
 
-const { isSidebar = false } = defineProps<IAppAsideProps>();
+const { isSidebar = false, logoMono = false } = defineProps<IAppAsideProps>();
 
 const emit = defineEmits<IAppAsideEmits>();
 

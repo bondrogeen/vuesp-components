@@ -168,6 +168,7 @@ export function useForm(options: IUseFormOptions): IUseFormReturn {
 
       const baseAttrs = {
         message: errors[fieldName]?.[0],
+        error: errors[fieldName]?.[0],
         onInput: (event: Event) => {
           const target = event.target as HTMLInputElement;
           valueRef.value = target.value as T;

@@ -384,7 +384,7 @@ const breadcrumbs = [{ name: 'Home', path: '#kit' }, { name: 'Devices', path: '#
         </template>
 
         <template #default="{ show }">
-          <div v-if="show" class="glass-popover absolute left-0 top-full z-20 mt-2 rounded-md px-3 py-2 text-xs">Tooltip content</div>
+          <div v-if="show" class="glass-popover rounded-md px-3 py-2 text-xs">Tooltip content</div>
         </template>
       </VTooltip>
     </KitSection>

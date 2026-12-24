@@ -11,7 +11,7 @@
 
         <div class="lg:hidden h-7">
           <router-link to="/">
-            <VIconLogo class="h-7 text-cyan-main"></VIconLogo>
+            <VIconLogo class="h-7 text-cyan-main" :mono="logoMono"></VIconLogo>
           </router-link>
         </div>
 
@@ -72,7 +72,7 @@ import VDropdown from '@/components/ui/dropdown/VDropdown.vue';
 import VList from '@/components/ui/list/VList.vue';
 import VIconLogo from '@/components/ui/icon/VIconLogo.vue';
 
-const { changeTheme, notifications, showLogout = true } = defineProps<IAppHeaderProps>();
+const { changeTheme, notifications, showLogout = true, logoMono = false } = defineProps<IAppHeaderProps>();
 
 const emit = defineEmits<IAppHeaderEmits>();
 

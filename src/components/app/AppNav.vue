@@ -1,7 +1,28 @@
 <template>
   <nav class="flex flex-col">
+    <ul v-if="topItems.length" class="space-y-1">
+      <AppNavItem
+        v-for="item of topItems"
+        :key="`${item.name}:${item.path ?? ''}`"
+        :item="item"
+        :level="0"
+        :active-path="fullPath"
+        :compact="compact"
+        @select="onSelect"
+      />
+    </ul>
+
+    <div
+      v-if="topItems.length && groups.length"
+      class="my-3 border-t border-gray-light-10/60 dark:border-white/10"
+    ></div>
+
     <template v-if="groups.length">
-      <div v-for="(group, index) of groups" :key="group.key ?? group.title" :class="compact && index ? 'mt-2 border-t border-gray-light-10/60 pt-2 dark:border-white/10' : ''">
+      <div
+        v-for="(group, index) of groups"
+        :key="group.key ?? group.title"
+        :class="compact && index ? 'mt-2 border-t border-gray-light-10/60 pt-2 dark:border-white/10' : index ? 'mt-3' : ''"
+      >
         <button
           v-if="!compact"
           type="button"
@@ -30,65 +51,6 @@
         </div>
       </div>
     </template>
-
-    <ul v-else class="mb-4 flex flex-col gap-2">
-      <li v-for="item of menu" :key="item.name">
-        <component
-          :is="item.path ? 'router-link' : 'span'"
-          :to="item.path"
-          class="flex gap-2 items-center px-3 py-2 rounded"
-          :class="isActive(item.path) ? 'bg-cyan-main/10 text-cyan-main' : 'hover:bg-white/5'"
-          @click.prevent.stop="onSelectItem(item)"
-        >
-          <div class="size-5 flex-[0_0_20px] opacity-60">
-            <slot name="icon" :item="item"></slot>
-          </div>
-
-          <span class="flex-1 first-letter:uppercase text-sm" :class="isSidebar ? 'lg:hidden' : ''">{{ item.name }}</span>
-
-          <button class="cursor-pointer" :class="[isSidebar ? 'lg:hidden' : '']" @click.prevent.stop="onSelectItem(item)">
-            <VIcon name="arrow-right" v-if="item.children" class="size-5" />
-          </button>
-        </component>
-
-        <div v-if="item.children" class="translate transform overflow-hidden mt-2" :class="[isSidebar ? 'lg:hidden' : '', selected === item.name ? 'block' : 'hidden']">
-          <ul class="flex flex-col gap-2">
-            <li v-for="{ name, path, icon, children } of item.children" :key="name">
-              <component :is="path ? 'router-link' : 'span'" :to="path" class="flex gap-2 items-center px-3 py-2 rounded" :class="isActive(path) ? 'bg-cyan-main/10 text-cyan-main' : 'hover:bg-white/5'">
-                <div class="flex gap-2 ms-8">
-                  <div class="size-5 flex-[0_0_20px]">
-                    <slot name="icon-children" :item="{ name, path, icon }"></slot>
-                  </div>
-
-                  <span class="flex-1 first-letter:uppercase text-sm">{{ name }}</span>
-                </div>
-              </component>
-
-              <div v-if="children?.length && isActiveBranch(path)" class="mt-2">
-                <ul class="flex flex-col gap-2">
-                  <li v-for="child of children" :key="child.name">
-                    <component
-                      :is="child.path ? 'router-link' : 'span'"
-                      :to="child.path"
-                      class="flex gap-2 items-center px-3 py-2 rounded"
-                      :class="isActive(child.path) ? 'bg-cyan-main/10 text-cyan-main' : 'hover:bg-white/5'"
-                    >
-                      <div class="flex gap-2 ms-14">
-                        <div class="size-5 flex-[0_0_20px]">
-                          <slot name="icon-children" :item="child"></slot>
-                        </div>
-
-                        <span class="flex-1 first-letter:uppercase text-sm">{{ child.name }}</span>
-                      </div>
-                    </component>
-                  </li>
-                </ul>
-              </div>
-            </li>
-          </ul>
-        </div>
-      </li>
-    </ul>
   </nav>
 </template>
 
@@ -100,32 +62,25 @@ import AppNavItem from '@/components/app/AppNavItem.vue';
 import type { IAppMenuGroup, IAppNavProps, IAppNavEmits } from '@/components/app/types';
 import type { IMenuItem } from '@/types';
 
-import { findMenuItem } from '@/helpers/app';
+import { isMenuItemActive } from '@/helpers/app';
 
-const { isSidebar = false, menu = [], groups = [], fullPath = '', storageKey = 'vuesp.nav.groups' } = defineProps<IAppNavProps>();
+const { isSidebar = false, items = [], menu = [], groups = [], fullPath = '', storageKey = 'vuesp.nav.groups' } = defineProps<IAppNavProps>();
 
 const emit = defineEmits<IAppNavEmits>();
 
-const selected = ref('');
 const isDesktop = ref(false);
 const collapsed = reactive<Record<string, boolean>>({});
 
 const compact = computed(() => isSidebar && isDesktop.value);
+const topItems = computed<IMenuItem[]>(() => (items.length ? items : menu));
 
 const groupKey = (group: IAppMenuGroup): string => group.key ?? group.title;
 
 const isCollapsed = (group: IAppMenuGroup): boolean => Boolean(collapsed[groupKey(group)]);
 
-const itemContainsPath = (item: IMenuItem, path: string): boolean => {
-  if (!item.path) return false;
-  if (item.path === '/') return path === '/';
-  if (path === item.path || path.startsWith(item.path)) return true;
-  return Boolean(item.children?.some(child => itemContainsPath(child, path)));
-};
-
 const syncActive = (): void => {
   for (const group of groups) {
-    if (group.items.some(item => itemContainsPath(item, fullPath))) {
+    if (group.items.some(item => isMenuItemActive(item, fullPath))) {
       collapsed[groupKey(group)] = false;
     }
   }
@@ -154,12 +109,6 @@ const onSelect = (): void => {
   if (!isDesktop.value) emit('sidebar', false);
 };
 
-const onSelectItem = (item: IMenuItem): void => {
-  onSelect();
-  if (selected.value === item.name) return;
-  selected.value = selected.value === item.name ? '' : item.name;
-};
-
 const loadCollapsed = (): void => {
   const defaults: Record<string, boolean> = { services: true, settings: true };
   try {
@@ -169,13 +118,6 @@ const loadCollapsed = (): void => {
     Object.assign(collapsed, defaults);
   }
   syncActive();
-};
-
-const isActive = (path: string | undefined) => fullPath === path;
-
-const isActiveBranch = (path: string | undefined) => {
-  if (!path) return false;
-  return fullPath === path || fullPath.startsWith(path);
 };
 
 watch(() => fullPath, syncActive);
@@ -190,11 +132,6 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('resize', updateViewport);
 });
-
-watch(
-  () => menu,
-  () => (selected.value = (findMenuItem(menu, fullPath))?.name || ''),
-);
 </script>
 
 <style scoped>

@@ -1,5 +1,5 @@
 {
-  "version": "7.0.1",
+  "version": "7.0.2",
   "name": "vuesp-components",
   "type": "module",
   "main": "./dist/index.es.js",

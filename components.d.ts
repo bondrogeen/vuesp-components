@@ -12,6 +12,7 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     AppAside: typeof import('./src/components/app/AppAside.vue')['default']
+    AppBackdrop: typeof import('./src/components/app/AppBackdrop.vue')['default']
     AppHeader: typeof import('./src/components/app/AppHeader.vue')['default']
     AppNav: typeof import('./src/components/app/AppNav.vue')['default']
     AppNavItem: typeof import('./src/components/app/AppNavItem.vue')['default']

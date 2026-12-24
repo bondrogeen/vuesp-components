@@ -22,6 +22,7 @@ export interface IVListObjectReturnData {
   key: string;
   path: string;
   isObject: boolean;
+  pathParts?: string[];
 }
 
 export interface INotification {

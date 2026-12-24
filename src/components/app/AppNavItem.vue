@@ -68,6 +68,7 @@ import { computed, ref, watch } from 'vue';
 
 import VIcon from '@/components/ui/icon/VIcon.vue';
 import type { IMenuItem } from '@/types';
+import { isMenuItemActive, isMenuPathActive } from '@/helpers/app';
 
 defineOptions({ name: 'AppNavItem' });
 
@@ -85,21 +86,9 @@ const iconName = computed(() => props.item.icon ?? 'layout-grid');
 const hasChildren = computed(() => Boolean(props.item.children?.length));
 const open = ref(false);
 
-const itemContainsPath = (item: IMenuItem, path: string): boolean => {
-  if (!item.path) return false;
-  if (item.path === '/') return path === '/';
-  if (path === item.path || path.startsWith(item.path)) return true;
-  return Boolean(item.children?.some(child => itemContainsPath(child, path)));
-};
+const active = computed(() => isMenuPathActive(props.item.path, props.activePath));
 
-const active = computed(() => {
-  const path = props.item.path;
-  if (!path) return false;
-  if (path === '/') return props.activePath === '/';
-  return props.activePath === path || props.activePath.startsWith(path);
-});
-
-const branchActive = computed(() => Boolean(props.item.children?.some(child => itemContainsPath(child, props.activePath))));
+const branchActive = computed(() => Boolean(props.item.children?.some(child => isMenuItemActive(child, props.activePath))));
 
 const toggle = (): void => {
   if (hasChildren.value) open.value = !open.value;

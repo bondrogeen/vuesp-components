@@ -1,7 +1,14 @@
 import type { IMenuItem, INotification } from '@/types';
 
+export type TAppBackdropVariant = 'device' | 'android' | 'hub';
+
+export interface IAppBackdropProps {
+  variant?: TAppBackdropVariant;
+}
+
 export interface IAppAsideProps {
   isSidebar?: boolean;
+  logoMono?: boolean;
 }
 export interface IAppAsideEmits {
   (e: 'sidebar', value: boolean): void;
@@ -11,6 +18,7 @@ export interface IAppHeaderProps {
   changeTheme?: (value?: string) => void;
   notifications: INotification[];
   showLogout?: boolean;
+  logoMono?: boolean;
 }
 export interface IAppHeaderEmits {
   (e: 'sidebar' | 'notif', value: Event): void;
@@ -23,6 +31,7 @@ export interface IAppMenuGroup {
 }
 
 export interface IAppNavProps {
+  items?: IMenuItem[];
   menu?: IMenuItem[];
   groups?: IAppMenuGroup[];
   fullPath?: string;

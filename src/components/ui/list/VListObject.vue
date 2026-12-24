@@ -6,11 +6,17 @@
           <VIcon name="folder" class="size-5" />
         </div>
 
-        <div class="dark:text-gray-light-10">{{ key }}</div>
+        <div class="dark:text-gray-light-10">{{ labels?.[getPath(key)] ?? key }}</div>
 
-        <VButton v-if="isSupported" :class="actionClass" variant="ghost" size="sm" @click.stop="copy(getPath(key))">
-          <VIcon name="copy" class="size-5" />
-        </VButton>
+        <div class="flex items-center gap-1">
+          <VButton v-if="isSupported" :class="actionClass" variant="ghost" size="sm" :title="$t('copy')" :aria-label="$t('copy')" @click.stop="copy(getPath(key))">
+            <VIcon name="copy" class="size-5" />
+          </VButton>
+
+          <VButton v-if="removable" :class="actionClass" variant="ghost" size="sm" :title="$t('delete')" :aria-label="$t('delete')" @click.stop="onDelete(key, item)">
+            <VIcon name="trash" class="size-5" />
+          </VButton>
+        </div>
 
         <span v-if="text === getPath(key)" class="text-gray-dark-25 transition-all duration-1000 text-sm" :class="copied ? 'opacity-100' : 'opacity-0'">{{ $t('copied') }}</span>
 
@@ -26,7 +32,20 @@
       </div>
 
       <div v-if="isObject(item)" class="flex ps-5">
-        <VListObject v-show="show[key]" class="flex-auto" :path="getPath(key)" :items="item" :onlyValue="onlyValue" :canAdd="canAdd" @click="emit('click', $event)"></VListObject>
+        <VListObject
+          v-show="show[key]"
+          class="flex-auto"
+          :path="getPath(key)"
+          :items="item"
+          :onlyValue="onlyValue"
+          :canAdd="canAdd"
+          :removable="removable"
+          :labels="labels"
+          :defaultExpandedPaths="defaultExpandedPaths"
+          :pathParts="getPathParts(key)"
+          @click="emit('click', $event)"
+          @delete="emit('delete', $event)"
+        ></VListObject>
       </div>
 
       <template v-else>
@@ -56,16 +75,31 @@ import { ref } from 'vue';
 import VButton from '@/components/ui/button/VButton.vue';
 import VListObject from '@/components/ui/list/VListObject.vue';
 
-const { items = {}, path = '', onlyValue = false, canAdd } = defineProps<IVListObjectProps>();
+const { items = {}, path = '', onlyValue = false, canAdd, removable = false, labels, defaultExpandedPaths, pathParts } = defineProps<IVListObjectProps>();
 
 const emit = defineEmits<IVListObjectEmits>();
 
 const getClass = () => `relative before:pointer-events-none before:absolute before:w-full before:h-8 before:top-0 before:left-0 before:border-b before:border-gray-light-10 dark:before:border-gray-dark-30/50 hover:before:bg-gray-main/10`;
 
-const show: Ref<{ [index: string]: boolean }> = ref({});
+const isObject = (item: unknown) => typeof item === 'object' && item !== null;
 
-/** Единый вид кнопок-иконок: копирование и добавление. */
-const actionClass = 'ms-2 opacity-20 transition-all hover:opacity-70';
+const getPath = (key: string) => `${path ? path + '.' : ''}${key}`;
+const currentPathParts = (): string[] => pathParts ?? (path ? path.split('.') : []);
+const getPathParts = (key: string): string[] => [...currentPathParts(), key];
+
+const createShow = (): { [index: string]: boolean } => {
+  const state: { [index: string]: boolean } = {};
+  for (const [key, item] of Object.entries(items)) {
+    if (!isObject(item)) continue;
+    state[key] = defaultExpandedPaths?.includes(getPath(key)) ?? false;
+  }
+  return state;
+};
+
+const show: Ref<{ [index: string]: boolean }> = ref(createShow());
+
+/** Единый вид кнопок-иконок: копирование, удаление и добавление. */
+const actionClass = 'opacity-20 transition-all hover:opacity-70';
 
 const { text, copy, copied, isSupported } = useClipboard();
 
@@ -76,12 +110,14 @@ const onRowClick = (key: string, item: unknown) => {
   }
   if (addable(key)) emit('click', { key, path: getPath(key), isObject: false });
 };
-const isObject = (item: unknown) => typeof item === 'object' && item !== null;
 
-const getPath = (key: string) => `${path ? path + '.' : ''}${key}`;
 const addable = (key: string) => !canAdd || canAdd(getPath(key));
 
 const onGetKey = (key: string, isObject: boolean) => {
   emit('click', { key, path: getPath(key), isObject });
+};
+
+const onDelete = (key: string, item: unknown) => {
+  emit('delete', { key, path: getPath(key), isObject: isObject(item), pathParts: getPathParts(key) });
 };
 </script>

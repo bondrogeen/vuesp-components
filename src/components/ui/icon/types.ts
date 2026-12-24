@@ -1,3 +1,11 @@
+export interface IVIconLogoProps {
+	mono?: boolean;
+}
+
+export interface IVIconLogoMiniProps {
+	mono?: boolean;
+}
+
 export interface IIconData {
 	body: string;
 	viewBox: string;

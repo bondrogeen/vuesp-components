@@ -29,6 +29,23 @@ export const formatSize = (value: number) => {
   return toByte(value);
 };
 
+// Adaptive memory units for the status block: switches KB → MB → GB
+// once the value in the current unit exceeds 10000.
+export const formatMemory = (value: number) => {
+  if (!Number.isFinite(value) || value <= 0) return '0 KB';
+  let size = value / 1024;
+  const units = ['KB', 'MB', 'GB'];
+  let index = 0;
+  while (size > 10000 && index < units.length - 1) {
+    size /= 1024;
+    index++;
+  }
+  const unit = units[index];
+  if (unit === 'KB') return `${Math.round(size)} KB`;
+  if (unit === 'MB') return `${size >= 100 ? Math.round(size) : Math.round(size * 10) / 10} MB`;
+  return `${size >= 100 ? Math.round(size) : Math.round(size * 100) / 100} GB`;
+};
+
 export const dateUtcToString = (value: string | number | Date, options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'numeric', day: 'numeric' }, location = []) =>
   new Date(value).toLocaleDateString(location, options);
 

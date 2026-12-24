@@ -2,7 +2,7 @@
   <div
     :role="variant === 'error' ? 'alert' : 'status'"
     :aria-live="variant === 'error' ? 'assertive' : 'polite'"
-    class="pointer-events-auto flex w-full gap-3 rounded-xl border p-4 shadow-lg backdrop-blur"
+    class="pointer-events-auto flex w-full items-start gap-3 rounded-xl border bg-white/95 p-4 shadow-lg backdrop-blur dark:bg-night-light-10/95"
     :class="variantClasses[variant]"
   >
     <VIcon :name="variantIcons[variant]" :size="18" class="mt-0.5 shrink-0" :class="iconClasses[variant]" />
@@ -32,10 +32,10 @@ const { variant = 'info', title = '', description = '', closable = true } = defi
 const emit = defineEmits<IVToastEmits>();
 
 const variantClasses: Record<TToastVariant, string> = {
-  info: 'border-blue-main/30 bg-blue-main/10',
-  success: 'border-green-main/30 bg-green-main/10',
-  warning: 'border-amber-main/30 bg-amber-main/10',
-  error: 'border-red-main/30 bg-red-main/10',
+  info: 'border-blue-main/30',
+  success: 'border-green-main/30',
+  warning: 'border-amber-main/30',
+  error: 'border-red-main/30',
 };
 
 const iconClasses: Record<TToastVariant, string> = {

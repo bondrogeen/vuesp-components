@@ -2,7 +2,7 @@
 import type { IBlockStatusProps } from './types';
 
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { toByte, secToTime } from '@/helpers';
+import { formatMemory, secToTime } from '@/helpers';
 
 const { id = 0, firmware = [], totalBytes = 0, usedBytes = 0, uptime = 0, pkg } = defineProps<IBlockStatusProps>();
 
@@ -12,9 +12,9 @@ let idTime = null as ReturnType<typeof setTimeout> | null;
 const getFirmware = computed(() => firmware.join('.'));
 
 const store = computed(() => [
-  { name: 'used', value: toByte(usedBytes) },
-  { name: 'available', value: toByte(totalBytes - usedBytes) },
-  { name: 'total', value: toByte(totalBytes) },
+  { name: 'used', value: formatMemory(usedBytes) },
+  { name: 'available', value: formatMemory(totalBytes - usedBytes) },
+  { name: 'total', value: formatMemory(totalBytes) },
 ]);
 
 const date = computed(() => [

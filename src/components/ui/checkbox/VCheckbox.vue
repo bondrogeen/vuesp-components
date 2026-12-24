@@ -1,5 +1,5 @@
 <template>
-  <label class="inline-flex items-center relative" :class="{ 'cursor-pointer': !disabled }" @click="onClick">
+  <label class="flex items-center relative" :class="{ 'cursor-pointer': !disabled }" @click="onClick">
     <input
       type="checkbox"
       :checked="Boolean(modelValue)"
