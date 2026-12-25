@@ -70,6 +70,7 @@ declare module 'vue' {
     ScriptStudioActionBar: typeof import('./src/components/script/ScriptStudioActionBar.vue')['default']
     ScriptStudioLogs: typeof import('./src/components/script/ScriptStudioLogs.vue')['default']
     ScriptStudioMetrics: typeof import('./src/components/script/ScriptStudioMetrics.vue')['default']
+    ScriptStudioPage: typeof import('./src/components/script/ScriptStudioPage.vue')['default']
     ScriptStudioTabs: typeof import('./src/components/script/ScriptStudioTabs.vue')['default']
     ScriptStudioToolbar: typeof import('./src/components/script/ScriptStudioToolbar.vue')['default']
     SerialConsole: typeof import('./src/components/serial/SerialConsole.vue')['default']

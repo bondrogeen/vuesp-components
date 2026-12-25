@@ -51,6 +51,34 @@ export const SCRIPT_NAME_PATTERN = new RegExp(`^[a-z_][a-z0-9_-]{0,${SCRIPT_NAME
 
 export const isValidScriptName = (name: string): boolean => SCRIPT_NAME_PATTERN.test(name);
 
+const getUniqueScriptName = (base: string, existing: readonly string[]): string => {
+  if (!existing.includes(base)) return base;
+  let index = 2;
+  let next = base;
+  while (existing.includes(next)) {
+    const suffix = String(index);
+    next = `${base.slice(0, SCRIPT_NAME_MAX_LENGTH - suffix.length)}${suffix}`;
+    index += 1;
+  }
+  return next;
+};
+
+export const getScriptNameFromFile = (fileName: string, existing: readonly string[]): string => {
+  const base = fileName.replace(/\.[^.]+$/, '').toLowerCase();
+  let candidate = base
+    .replace(/[^a-z0-9_-]/g, '_')
+    .replace(/^[^a-z_]/, '_')
+    .slice(0, SCRIPT_NAME_MAX_LENGTH);
+  if (!isValidScriptName(candidate)) candidate = 'imported';
+  return getUniqueScriptName(candidate, existing);
+};
+
+export const getMessageText = (error: unknown): string => {
+  if (error instanceof Error && error.message) return error.message;
+  if (typeof error === 'string') return error;
+  return String(error);
+};
+
 const HEX_PAD_LENGTH = 2;
 
 export const toHexText = (text: string): string =>

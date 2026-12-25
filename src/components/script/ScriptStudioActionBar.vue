@@ -29,7 +29,7 @@ const emit = defineEmits<IScriptStudioActionBarEmits>();
         :title="translate('scriptStudio.scriptDocs')"
         :aria-label="translate('scriptStudio.scriptDocs')"
       >
-        <VIcon name="book" :size="14" />
+        <VIcon name="book-open" :size="14" />
       </VButton>
     </div>
 

@@ -1,4 +1,6 @@
+import type { Ref } from 'vue';
 import type { TI18nGet } from '@/plugins/i18n/types';
+import type { CapabilityManifest, CompileError, IArgumentCompletion } from '@/script/core';
 
 export interface ISuggestion {
   label: string;
@@ -146,4 +148,82 @@ export interface IScriptDiscardDialogEmits {
 
 export interface IScriptDiscardDialogProps {
   t?: TI18nGet;
+}
+
+export interface IScriptStudioOptions {
+  importAccept?: string;
+  docsUrl?: string;
+  maxScripts?: number;
+  details?: boolean;
+  defaultSuggestions?: boolean;
+}
+
+export interface IScriptStudioDetails {
+  disassembly: string;
+  hex: string;
+}
+
+export interface IScriptStudioContext {
+  setMessage(text: string, isError?: boolean): void;
+  clearMessage(): void;
+}
+
+export interface IScriptStudioLoadResult {
+  name: string;
+  source: string;
+}
+
+export interface IScriptStudioSavePayload {
+  name: string;
+  source: string;
+  runAfter: boolean;
+}
+
+export interface IScriptStudioSaveResult {
+  name: string;
+}
+
+export interface IScriptStudioAdapter {
+  readonly options: IScriptStudioOptions;
+  readonly scripts: Ref<IScriptListItem[]>;
+  readonly logs: Ref<IScriptLog[]>;
+  readonly isVmAvailable: () => boolean;
+  readonly isBusy?: () => boolean;
+  onAttach?(context: IScriptStudioContext): void;
+  init?(): Promise<void>;
+  destroy?(): void;
+  refresh(): Promise<void>;
+  load(name: string): Promise<IScriptStudioLoadResult | null>;
+  save(payload: IScriptStudioSavePayload): Promise<IScriptStudioSaveResult>;
+  remove(name: string): Promise<void>;
+  run(name: string): Promise<void>;
+  stop(name: string): Promise<void>;
+  stopAll(): Promise<void>;
+  clearLogs(name: string): Promise<void> | void;
+  rename?(oldName: string, newName: string): Promise<string>;
+  onSourceChange?(source: string): void;
+  getSettingsSignature?(): string;
+  getManifest(): CapabilityManifest;
+  getErrors(): readonly CompileError[];
+  getSuggestions(): readonly ISuggestion[];
+  getArgumentCompletions(): readonly IArgumentCompletion[];
+  getStackMax(): number | null;
+  getByteCount(): number;
+  getMetrics(): IRuntimeMetric[];
+  getDetails?(): IScriptStudioDetails | null;
+  onRenameValidation?(name: string): string | null;
+  resetDraft?(): void;
+}
+
+export interface IScriptStudioPageProps {
+  adapter: IScriptStudioAdapter;
+  t?: TI18nGet;
+}
+
+export interface IScriptStudioPageExpose {
+  message: string;
+  isMessageError: boolean;
+  setMessage(text: string, isError?: boolean): void;
+  setError(text: string): void;
+  clearMessage(): void;
 }

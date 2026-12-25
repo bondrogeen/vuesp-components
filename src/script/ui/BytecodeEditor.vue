@@ -9,7 +9,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { CapabilityManifest, CompileError } from '@/script/core';
 import { computeErrorRanges, getCompletions, highlightBytecode } from '@/script/core/editor';
 import type { CompletionItem, ErrorRange, IArgumentCompletion } from '@/script/core/editor';
-import { DEFAULT_SUGGESTIONS } from '@/components/script';
+import { DEFAULT_SUGGESTIONS } from '@/components/script/editor/suggestions';
 import VIcon from '@/components/ui/icon/VIcon.vue';
 import type { ISuggestion } from '@/types';
 
@@ -25,6 +25,7 @@ const props = withDefaults(
     scriptNames?: readonly string[];
     errors?: readonly CompileError[];
     deviceSuggestions?: readonly ISuggestion[];
+    defaultSuggestions?: boolean;
     argumentCompletions?: readonly IArgumentCompletion[];
     t?: (key: string, params?: Record<string, string | number>) => string;
     lineCount: number;
@@ -35,6 +36,7 @@ const props = withDefaults(
     scriptNames: () => [],
     errors: () => [],
     deviceSuggestions: () => [],
+    defaultSuggestions: true,
     argumentCompletions: () => [],
   }
 );
@@ -80,9 +82,9 @@ let editorPadTop = 12;
 const errorRanges = computed<ErrorRange[]>(() => computeErrorRanges(props.modelValue, props.errors));
 const allSuggestions = computed<readonly ISuggestion[]>(() => [
   // `http` was removed from the firmware; filtered until vuesp-components is released.
-  ...DEFAULT_SUGGESTIONS.filter(
-    (item) => item.type === 'func' && item.label !== 'on' && item.label !== 'http',
-  ),
+  ...(props.defaultSuggestions
+    ? DEFAULT_SUGGESTIONS.filter((item) => item.type === 'func' && item.label !== 'on' && item.label !== 'http')
+    : []),
   ...props.deviceSuggestions,
 ]);
 const selectedItem = computed(() => suggestions.value[selected.value]);
@@ -421,7 +423,7 @@ function goToLine(): void {
   const input = textarea.value;
   if (!input) return;
   const total = props.modelValue.split('\n').length;
-  const answer = window.prompt('Перейти к строке', '1');
+  const answer = window.prompt(translate('scriptStudio.goToLine'), '1');
   if (answer === null) return;
   const line = Math.max(1, Math.min(total, Number.parseInt(answer, 10) || 1));
   const lines = props.modelValue.split('\n');
