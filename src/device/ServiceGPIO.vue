@@ -357,6 +357,7 @@ const onMode = (port: IPort, value: number) => {
 const onInterrupt = (port: IPort, value: number) => updatePort(port, { interrupt: value });
 
 const onIsButton = (port: IPort, value: boolean) => updatePort(port, { isButton: value ? 1 : 0 });
+const onDebounce = (port: IPort, value: boolean) => updatePort(port, { debounce: value ? 1 : 0 });
 
 const onInputButton = (input: IGpioInput, value: boolean) => onInputMode?.(input, value);
 
@@ -497,6 +498,7 @@ const onMenu = (item: IGpioMenuEntry, hide: (event: Event) => void) => {
             @mode="onMode"
             @interrupt="onInterrupt"
             @is-button="onIsButton"
+            @debounce="onDebounce"
           />
         </template>
       </VExpandableList>

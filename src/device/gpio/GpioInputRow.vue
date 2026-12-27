@@ -26,7 +26,7 @@ const port = computed<IPort>(() => ({
   command: 0,
   isPressed: 0,
   count: 0,
-  empty: 0,
+  debounce: 0,
   valueOld: 0,
   pressStart: 0,
   role: 0,

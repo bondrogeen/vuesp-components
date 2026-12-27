@@ -44,6 +44,10 @@
 
 ## 7.1.1 — 2026-12-27
 
+### Added
+
+- GPIO: debounce toggle in port settings (`gpio.debounce` / `gpio.debounceHint` labels, `debounce` event, `Port.empty` renamed to `Port.debounce`), emitted via `updatePort(port, { debounce: value ? 1 : 0 })`.
+
 ### Fixed
 
 - Bytecode editor: the error tooltip is teleported to `body` and positioned

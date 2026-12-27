@@ -6,6 +6,7 @@ import type { IGpioInterrupt, IGpioMode, IGpioRoleStyle, TGpioRole } from './typ
 export const GPIO_PWM_MAX = 255;
 export const GPIO_ADC_MAX = 4095;
 
+export const GPIO_INTERRUPT_OFF = 0;
 export const GPIO_INTERRUPT_CHANGE = 3;
 
 export const GPIO_MODES: IGpioMode[] = [

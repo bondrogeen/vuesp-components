@@ -12,7 +12,7 @@ export interface IPort {
   command: number;
   isPressed: number;
   count: number;
-  empty: number;
+  debounce: number;
   valueOld: number;
   pressStart: number;
   role: number;

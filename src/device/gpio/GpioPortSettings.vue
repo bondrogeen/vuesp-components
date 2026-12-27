@@ -14,6 +14,7 @@ import type {
 import {
   GPIO_INTERRUPTS,
   GPIO_INTERRUPT_CHANGE,
+  GPIO_INTERRUPT_OFF,
   getAvailableModes,
   getInterruptLabel,
   getModeDescriptionKey,
@@ -46,10 +47,12 @@ const modeDescription = computed(() => {
 });
 const interruptLabel = computed(() => getInterruptLabel(port));
 const showButton = computed(() => isInputPort(port) && port.interrupt === GPIO_INTERRUPT_CHANGE);
+const showDebounce = computed(() => isInputPort(port) && port.interrupt !== GPIO_INTERRUPT_OFF);
 
 const onMode = (item: IListItem<number>) => emit('mode', port, item.value);
 const onInterrupt = (item: IGpioInterrupt) => emit('interrupt', port, item.value);
 const onIsButton = (value: boolean) => emit('isButton', port, value);
+const onDebounce = (value: boolean) => emit('debounce', port, value);
 </script>
 
 <template>
@@ -88,6 +91,16 @@ const onIsButton = (value: boolean) => emit('isButton', port, value);
       :label="t('gpio.button')"
       :description="t('message.shortPress')"
       @update:model-value="onIsButton"
+    />
+  </div>
+
+  <div v-if="showDebounce" class="mt-4">
+    <VSwitch
+      size="sm"
+      :model-value="port.debounce !== 0"
+      :label="t('gpio.debounce')"
+      :description="t('gpio.debounceHint')"
+      @update:model-value="onDebounce"
     />
   </div>
 </template>

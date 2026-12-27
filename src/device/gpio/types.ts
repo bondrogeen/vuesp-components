@@ -75,6 +75,7 @@ export interface IGpioPortSettingsEmits {
   mode: [port: IPort, value: number];
   interrupt: [port: IPort, value: number];
   isButton: [port: IPort, value: boolean];
+  debounce: [port: IPort, value: boolean];
 }
 
 export interface IGpioInputRowProps {
