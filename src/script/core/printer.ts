@@ -194,6 +194,10 @@ function printStmt(stmt: Stmt, level: number): string {
       const args = stmt.params.map((param) => param.name).join(', ');
       return `${indent(level)}on(${escapeString(stmt.event)}, (${args}) => ${printBlock(stmt.body, level)});\n`;
     }
+    case 'subscribe': {
+      const args = stmt.params.map((param) => param.name).join(', ');
+      return `${indent(level)}subscribe(${stmt.peerId}, ${escapeString(stmt.event)}, (${args}) => ${printBlock(stmt.body, level)});\n`;
+    }
     case 'return':
       return `${indent(level)}return;\n`;
     case 'break':

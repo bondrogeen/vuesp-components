@@ -1,5 +1,69 @@
 # Changelog
 
+## 7.2.1 — 2026-12-27
+
+### Breaking
+
+- Removed the legacy `resolveI2cPins` helper and `II2cPins` type that parsed
+  old/arbitrary service pin and port shapes.
+- Removed localStorage block migration (`LEGACY_KEYS`, `legacyBlocks`,
+  `clearLegacy`); `deviceStorage` now reads only the current file format
+  `{ v: 1, b: [...] }` and returns `[]` when the file is missing or invalid.
+
+## 7.2.0 — 2026-12-27
+
+### Breaking
+
+- Remote event handlers now use one combined statement:
+  `subscribe(<peerId>, 'event', (args...) => { ... });`. The peer id is a
+  decimal literal in `1..0xFFFFFFFE`, arrow parameters are the event arguments
+  only (no leading `peer`), and the form is allowed only at top level.
+  Duplicate `(peerId, event)` handlers are rejected.
+- Removed the old `on('remote', 'name', (peer, ...) => ...)` form and manual
+  `subscribe(peerId, 'name')` / `subscribe(peerId, 'name', filter)` calls;
+  they fail with a hint to the combined form. `unsubscribe(...)` remains a
+  regular manifest function.
+- Bytecode container is VBC2 (`version = 2`): handler table entries are
+  11 bytes with a little-endian `peerId` (`0` for local `on(...)` handlers,
+  the target peer id for remote handlers). `HandlerEntry.peerId` is exposed.
+- Decompiler renders remote handlers as `subscribe(peerId, 'event', (...args) => ...)`
+  and hides the generated runtime `subscribe` call; event argument names come
+  from the local manifest or the `remoteEvents` cache, otherwise positional
+  `param0, param1, ...`.
+- Editor adds `subscribe` syntax highlighting/snippet and argument completions
+  for peer selection and cached remote event names.
+
+## 7.1.2 — 2026-12-27
+
+### Changed
+
+- `ScriptStudioPage`: removed the layout-shifting `VAlert`; studio notifications
+  now use the global toast host (`useToast`) with auto-dismiss (2500 ms info,
+  6000 ms error) and are cleaned up on `clearMessage()` and unmount.
+- Creating or renaming a draft script no longer shows the "new script" notice.
+
+## 7.1.1 — 2026-12-27
+
+### Fixed
+
+- Bytecode editor: the error tooltip is teleported to `body` and positioned
+  relative to the error token with viewport clamping, so it no longer shifts
+  inside `backdrop-filter` containers.
+
+## 7.1.0 — 2026-12-27
+
+### Added
+
+- Remote event handlers: 3-argument `on('remote', 'name', (peer, ...) => ...)`
+  with remote name validation, manifest-aware arity checks and `peer` as the
+  first parameter.
+- `subscribe`/`unsubscribe` script calls are validated through the generated
+  manifest functions.
+- Decompiler renders remote handlers with canonical manifest or cached
+  `events.list` argument names and positional `peer, param0, ...` fallback.
+- Editor highlights and completes the 3-argument `on` form and suggests cached
+  remote events and their arguments (`IScriptStudioAdapter.getRemoteEvents`).
+
 ## 7.0.0 — 2026-12-23
 
 ### Breaking

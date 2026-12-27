@@ -5,6 +5,7 @@ export { decompile } from './decompiler';
 export type { DecompileOptions, DecompileResult } from './decompiler';
 export { disassemble } from './disassembler';
 export { readContainer, writeContainer, crc32 } from './container';
+export { CONTAINER_VERSION, HANDLER_ENTRY_SIZE } from './container';
 export type {
   BlockEntry,
   BytecodeContainer,

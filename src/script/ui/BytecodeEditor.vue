@@ -6,7 +6,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-import type { CapabilityManifest, CompileError } from '@/script/core';
+import type { CapabilityManifest, CompileError, TRemoteEvents } from '@/script/core';
 import { computeErrorRanges, getCompletions, highlightBytecode } from '@/script/core/editor';
 import type { CompletionItem, ErrorRange, IArgumentCompletion } from '@/script/core/editor';
 import { DEFAULT_SUGGESTIONS } from '@/components/script/editor/suggestions';
@@ -27,6 +27,7 @@ const props = withDefaults(
     deviceSuggestions?: readonly ISuggestion[];
     defaultSuggestions?: boolean;
     argumentCompletions?: readonly IArgumentCompletion[];
+    remoteEvents?: TRemoteEvents;
     t?: (key: string, params?: Record<string, string | number>) => string;
     lineCount: number;
     byteCount: number;
@@ -38,6 +39,7 @@ const props = withDefaults(
     deviceSuggestions: () => [],
     defaultSuggestions: true,
     argumentCompletions: () => [],
+    remoteEvents: () => ({}),
   }
 );
 
@@ -149,6 +151,38 @@ function hideErrorTooltip() {
   hoverError.value = null;
 }
 
+function errorTooltipPosition(range: ErrorRange, input: HTMLTextAreaElement): { x: number; y: number } {
+  const rect = input.getBoundingClientRect();
+  const starts = lineStarts.value;
+  let lineIndex = 0;
+  for (let i = 0; i < starts.length; i++) {
+    if (starts[i] > range.start) break;
+    lineIndex = i;
+  }
+  const lineStart = starts[lineIndex] ?? 0;
+  const startColumn = Math.max(0, range.start - lineStart);
+
+  const tokenLeft = rect.left + editorPadLeft + startColumn * charWidth - input.scrollLeft;
+  const tokenTop = rect.top + editorPadTop + lineIndex * editorLineHeight - input.scrollTop;
+  const tokenBottom = tokenTop + editorLineHeight;
+
+  const gap = 6;
+  const margin = 8;
+  const tooltipWidth = 320;
+  const tooltipHeight = 80;
+
+  let x = tokenLeft;
+  let y = tokenBottom + gap;
+  if (y + tooltipHeight > window.innerHeight - margin) {
+    y = tokenTop - gap - tooltipHeight;
+  }
+
+  x = Math.max(margin, Math.min(x, window.innerWidth - tooltipWidth - margin));
+  y = Math.max(margin, Math.min(y, window.innerHeight - tooltipHeight - margin));
+
+  return { x, y };
+}
+
 function onMouseMove(event: MouseEvent) {
   if (errorRanges.value.length === 0) {
     hideErrorTooltip();
@@ -182,12 +216,13 @@ function onMouseMove(event: MouseEvent) {
     return;
   }
 
+  const position = errorTooltipPosition(range, input);
   hoverError.value = {
     message: range.message,
     line: range.line,
     column: range.column,
-    x: Math.min(event.clientX + 12, window.innerWidth - 300),
-    y: Math.min(event.clientY + 16, window.innerHeight - 80),
+    x: position.x,
+    y: position.y,
   };
 }
 
@@ -247,6 +282,7 @@ function updateSuggestions(force = false) {
     force,
     allSuggestions.value,
     props.argumentCompletions,
+    props.remoteEvents,
   );
   if (!result) {
     closeSuggestions();
@@ -737,6 +773,12 @@ watch(
     if (suggestOpen.value) void updateSuggestions();
   },
 );
+watch(
+  () => props.remoteEvents,
+  () => {
+    if (suggestOpen.value) void updateSuggestions();
+  },
+);
 
 onMounted(() => {
   height.value = loadEditorHeight();
@@ -810,14 +852,16 @@ defineExpose({
 
     <span ref="measure" aria-hidden="true" class="invisible absolute left-0 top-0 font-mono text-xs">MMMMMMMMMM</span>
 
-    <div
-      v-if="hoverError"
-      class="pointer-events-none fixed z-50 max-w-xs rounded-md border border-red-main/40 bg-white px-2.5 py-1.5 text-xs shadow-lg dark:border-red-main/30 dark:bg-gray-dark-40 dark:text-white"
-      :style="{ left: `${hoverError.x}px`, top: `${hoverError.y}px` }"
-    >
-      <div class="font-mono text-xs text-red-main">{{ hoverError.line }}:{{ hoverError.column }}</div>
-      <div class="mt-0.5 whitespace-pre-wrap">{{ hoverError.message }}</div>
-    </div>
+    <Teleport to="body">
+      <div
+        v-if="hoverError"
+        class="pointer-events-none fixed z-50 max-w-xs rounded-md border border-red-main/40 bg-white px-2.5 py-1.5 text-xs shadow-lg dark:border-red-main/30 dark:bg-gray-dark-40 dark:text-white"
+        :style="{ left: `${hoverError.x}px`, top: `${hoverError.y}px` }"
+      >
+        <div class="font-mono text-xs text-red-main">{{ hoverError.line }}:{{ hoverError.column }}</div>
+        <div class="mt-0.5 whitespace-pre-wrap">{{ hoverError.message }}</div>
+      </div>
+    </Teleport>
 
     <div
       v-if="suggestOpen && suggestions.length > 0"

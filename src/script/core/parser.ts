@@ -11,6 +11,7 @@ import type {
   OnStmt,
   Program,
   Stmt,
+  SubscribeStmt,
   StringExpr,
   Token,
   TokenKind,
@@ -19,7 +20,7 @@ import type {
   VarType,
   WhileStmt,
 } from './types';
-import { encodeVar, VAR_TYPE_CODE } from './types';
+import { encodeVar, MAX_PEER_ID, VAR_TYPE_CODE } from './types';
 
 const BINARY_PRECEDENCE: Readonly<Record<BinaryOp, number>> = {
   '||': 1,
@@ -153,6 +154,13 @@ export class Parser {
     if (this.atKeyword('if')) return this.parseIf();
     if (this.atKeyword('while')) return this.parseWhile();
     if (this.atKeyword('on')) return this.parseOn();
+    if (
+      this.peek().kind === 'identifier' &&
+      this.peek().value === 'subscribe' &&
+      this.peek(1).value === '('
+    ) {
+      return this.parseSubscribe();
+    }
     if (this.atKeyword('return')) return this.parseReturn();
     if (this.atKeyword('break')) return this.parseBreak();
     if (this.atKeyword('continue')) return this.parseContinue();
@@ -218,6 +226,15 @@ export class Parser {
       this.expect(')');
     }
 
+    if (this.atKind('string')) {
+      const remoteName = this.peek();
+      throw new ScriptError(
+        'E_EVENT_SYNTAX',
+        `remote event handlers now use subscribe(<peerId>, '${remoteName.value}', (args...) => { ... })`,
+        remoteName.pos,
+      );
+    }
+
     this.expect('(');
     const params: OnParam[] = [];
     if (!this.at(')')) {
@@ -238,6 +255,71 @@ export class Parser {
     this.expect(')');
     this.skipSemicolons();
     return { kind: 'on', event: event.value, params, body, pos: start };
+  }
+
+  private parseSubscribe(): SubscribeStmt {
+    const start = this.next().pos;
+    this.expect('(');
+    const peerToken = this.peek();
+    if (peerToken.kind !== 'number' || !/^\d+$/.test(peerToken.value)) {
+      throw new ScriptError(
+        'E_SUBSCRIBE_PEER',
+        `subscribe() peer id must be a decimal number in 1..${MAX_PEER_ID}`,
+        peerToken.pos,
+      );
+    }
+    const peerId = Number(peerToken.value);
+    if (!Number.isSafeInteger(peerId) || peerId < 1 || peerId > MAX_PEER_ID) {
+      throw new ScriptError(
+        'E_SUBSCRIBE_PEER',
+        `subscribe() peer id must be a decimal number in 1..${MAX_PEER_ID}`,
+        peerToken.pos,
+      );
+    }
+    this.next();
+    if (!this.eat(',') || !this.atKind('string')) {
+      throw new ScriptError(
+        'E_SUBSCRIBE_SYNTAX',
+        `subscribe() requires the combined form: subscribe(${peerId}, 'event', (args...) => { ... });`,
+        this.peek().pos,
+      );
+    }
+    const event = this.next();
+    const hint = `subscribe(${peerId}, '${event.value}', (args...) => { ... });`;
+    if (!this.eat(',')) {
+      throw new ScriptError(
+        'E_SUBSCRIBE_SYNTAX',
+        `manual subscribe() calls are not allowed; use the combined form: ${hint}`,
+        start,
+      );
+    }
+    if (!this.at('(')) {
+      throw new ScriptError(
+        'E_SUBSCRIBE_SYNTAX',
+        `subscribe() requires an arrow handler; use the combined form: ${hint}`,
+        this.peek().pos,
+      );
+    }
+    this.expect('(');
+    const params: OnParam[] = [];
+    if (!this.at(')')) {
+      do {
+        const name = this.expectKind('identifier');
+        params.push({ name: name.value, pos: name.pos });
+      } while (this.eat(','));
+    }
+    this.expect(')');
+    this.expect('=>');
+
+    const scope = new Map<string, number>();
+    for (let i = 0; i < params.length; i++) scope.set(params[i].name, i);
+    const previous = this.handlerScope;
+    this.handlerScope = scope;
+    const body = this.parseBlock();
+    this.handlerScope = previous;
+    this.expect(')');
+    this.skipSemicolons();
+    return { kind: 'subscribe', peerId, event: event.value, params, body, pos: start };
   }
 
   private parseReturn(): Stmt {
@@ -425,6 +507,13 @@ export class Parser {
   }
 
   private parseCall(nameToken: Token): CallExpr {
+    if (nameToken.value === 'subscribe') {
+      throw new ScriptError(
+        'E_SUBSCRIBE_SYNTAX',
+        "manual subscribe() calls are not allowed; use subscribe(<peerId>, 'event', (args...) => { ... });",
+        nameToken.pos,
+      );
+    }
     this.expect('(');
     const args: Expr[] = [];
 

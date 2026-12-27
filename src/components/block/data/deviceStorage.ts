@@ -9,7 +9,6 @@ const MAX_METRIC_ARGS = 4;
 const MAX_EXPRESSION = 512;
 const MAX_METRIC_LABEL = 64;
 const MAX_BYTES = 8192;
-const LEGACY_KEYS = ['vuesp.blocks', 'vuesp.block.energy'];
 
 const METRIC_SIZES = ['xs', 'sm', 'base', 'lg', 'xl'];
 const METRIC_COLORS = ['default', 'muted', 'primary', 'success', 'warning', 'danger'];
@@ -160,13 +159,7 @@ const sanitizeMetrics = (metrics: IBlockConfig['metrics']): IBlockConfig['metric
 };
 
 const decodeBlocks = (payload: unknown): IBlockConfig[] => {
-  if (Array.isArray(payload)) return payload as IBlockConfig[];
-
-  if (isRecord(payload) && typeof payload.type === 'string' && isRecord(payload.bindings)) {
-    return [payload as unknown as IBlockConfig];
-  }
-
-  if (!isRecord(payload) || !Array.isArray(payload.b)) return [];
+  if (!isRecord(payload) || payload.v !== VERSION || !Array.isArray(payload.b)) return [];
 
   return payload.b
     .filter(isRecord)
@@ -214,31 +207,6 @@ const sanitizeBlocks = (blocks: IBlockConfig[]): IBlockConfig[] => {
   return cleaned;
 };
 
-const legacyBlocks = (): IBlockConfig[] => {
-  for (const key of LEGACY_KEYS) {
-    try {
-      const raw = localStorage.getItem(key);
-      if (!raw) continue;
-      const decoded = decodeBlocks(JSON.parse(raw) as unknown);
-      if (decoded.length) return decoded;
-    } catch {
-      void 0;
-    }
-  }
-
-  return [];
-};
-
-const clearLegacy = () => {
-  for (const key of LEGACY_KEYS) {
-    try {
-      localStorage.removeItem(key);
-    } catch {
-      void 0;
-    }
-  }
-};
-
 export const createDeviceBlockStorage = (filePath = DEFAULT_FILE_PATH): IBlockStorage => {
   const write = async (blocks: IBlockConfig[]): Promise<void> => {
     const body = new FormData();
@@ -252,26 +220,11 @@ export const createDeviceBlockStorage = (filePath = DEFAULT_FILE_PATH): IBlockSt
   const read = async (): Promise<IBlockConfig[]> => {
     try {
       const response = await fetch(`${FS_PATH}?file=${filePath}`);
-
-      if (response.ok) {
-        const decoded = decodeBlocks((await response.json()) as unknown);
-        if (decoded.length) return decoded;
-      }
+      if (!response.ok) return [];
+      return decodeBlocks((await response.json()) as unknown);
     } catch {
-      void 0;
+      return [];
     }
-
-    const legacy = legacyBlocks();
-    if (legacy.length) {
-      try {
-        await write(legacy);
-        clearLegacy();
-      } catch {
-        void 0;
-      }
-    }
-
-    return legacy;
   };
 
   return { read, write };

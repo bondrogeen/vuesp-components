@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, useSlots } from 'vue';
 import type { Slots } from 'vue';
-import VAlert from '@/components/ui/alert/VAlert.vue';
 import VButton from '@/components/ui/button/VButton.vue';
 import VCard from '@/components/ui/card/VCard.vue';
 import VIcon from '@/components/ui/icon/VIcon.vue';
@@ -50,6 +49,7 @@ const {
   errors,
   suggestions,
   argumentCompletions,
+  remoteEvents,
   metrics,
   maxScripts,
   hasDetails,
@@ -109,10 +109,6 @@ defineExpose(expose);
 
 <template>
   <div>
-    <VAlert v-if="message" :variant="isMessageError ? 'error' : 'info'" class="mb-4" dismissible @dismiss="clearMessage">
-      <span :class="{ 'whitespace-pre-wrap font-mono text-xs': isMessageError }">{{ message }}</span>
-    </VAlert>
-
     <VCard variant="glass" padding="none" class="flex min-w-0 flex-col">
       <ScriptStudioToolbar
         :t="translate"
@@ -180,6 +176,7 @@ defineExpose(expose);
         :errors="errors"
         :device-suggestions="suggestions"
         :argument-completions="argumentCompletions"
+        :remote-events="remoteEvents"
         :default-suggestions="options.defaultSuggestions !== false"
         :line-count="lineCount"
         :byte-count="byteCount"

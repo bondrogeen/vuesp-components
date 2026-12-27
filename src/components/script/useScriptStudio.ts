@@ -1,6 +1,7 @@
 import { computed, nextTick, onMounted, onScopeDispose, ref, useTemplateRef, watch } from 'vue';
 import type { TI18nGet } from '@/plugins/i18n/types';
-import type { CapabilityManifest, CompileError, IArgumentCompletion } from '@/script/core';
+import type { CapabilityManifest, CompileError, IArgumentCompletion, TRemoteEvents } from '@/script/core';
+import { useToast } from '@/components/ui/toast/useToast';
 import { useOptionalI18n } from '@/composables/useOptionalI18n';
 import {
   SCRIPT_NAME_MAX_LENGTH,
@@ -59,16 +60,37 @@ export const useScriptStudio = (adapter: IScriptStudioAdapter, t?: TI18nGet) => 
   const editorRef = useTemplateRef<IScriptStudioEditorExpose>('editor');
   const importInputRef = useTemplateRef<HTMLInputElement>('importInput');
 
+  const toast = useToast();
+  const toastIds = new Set<number>();
   let ranTimer: ReturnType<typeof setTimeout> | null = null;
 
+  const pruneToastIds = (): void => {
+    const liveIds = new Set(toast.toasts.map((item) => item.id));
+    toastIds.forEach((id) => {
+      if (!liveIds.has(id)) toastIds.delete(id);
+    });
+  };
+
+  const removeToasts = (): void => {
+    toastIds.forEach((id) => toast.remove(id));
+    toastIds.clear();
+  };
+
   const setMessage = (text: string, isError = false): void => {
+    if (!text) return;
     message.value = text;
     isMessageError.value = isError;
+    pruneToastIds();
+    const id = isError
+      ? toast.error({ title: text, duration: 6000 })
+      : toast.info({ title: text, duration: 2500 });
+    toastIds.add(id);
   };
 
   const clearMessage = (): void => {
     message.value = '';
     isMessageError.value = false;
+    removeToasts();
   };
 
   const setError = (text: string): void => {
@@ -96,6 +118,7 @@ export const useScriptStudio = (adapter: IScriptStudioAdapter, t?: TI18nGet) => 
   const errors = computed<readonly CompileError[]>(() => adapter.getErrors());
   const suggestions = computed<readonly ISuggestion[]>(() => adapter.getSuggestions());
   const argumentCompletions = computed<readonly IArgumentCompletion[]>(() => adapter.getArgumentCompletions());
+  const remoteEvents = computed<TRemoteEvents>(() => adapter.getRemoteEvents?.() ?? {});
   const stackMax = computed<number | null>(() => adapter.getStackMax());
   const byteCount = computed<number>(() => adapter.getByteCount());
   const metrics = computed<IRuntimeMetric[]>(() => adapter.getMetrics());
@@ -167,7 +190,7 @@ export const useScriptStudio = (adapter: IScriptStudioAdapter, t?: TI18nGet) => 
     }
   };
 
-  const createDraft = (showMessage: boolean): void => {
+  const createDraft = (): void => {
     let index = 1;
     while (scripts.value.some((item) => item.name === `script${index}`)) index += 1;
     name.value = `script${index}`;
@@ -177,7 +200,6 @@ export const useScriptStudio = (adapter: IScriptStudioAdapter, t?: TI18nGet) => 
     adapter.resetDraft?.();
     savedSettings.value = adapter.getSettingsSignature?.() ?? '';
     ranName.value = null;
-    if (showMessage) setMessage(translate('scriptStudio.newScript'));
     focusEditor();
   };
 
@@ -278,7 +300,7 @@ export const useScriptStudio = (adapter: IScriptStudioAdapter, t?: TI18nGet) => 
         await loadScript(preferred.name);
         return;
       }
-      createDraft(false);
+      createDraft();
     } catch (error) {
       reportError(error);
     }
@@ -302,7 +324,7 @@ export const useScriptStudio = (adapter: IScriptStudioAdapter, t?: TI18nGet) => 
       return;
     }
     if (action.type === 'new') {
-      createDraft(true);
+      createDraft();
       return;
     }
     applyImported(action.fileName, action.source);
@@ -371,7 +393,7 @@ export const useScriptStudio = (adapter: IScriptStudioAdapter, t?: TI18nGet) => 
       discardAction.value = { type: 'new' };
       return;
     }
-    createDraft(true);
+    createDraft();
   };
 
   const onAskDelete = (scriptName: string): void => {
@@ -398,7 +420,7 @@ export const useScriptStudio = (adapter: IScriptStudioAdapter, t?: TI18nGet) => 
         await loadScript(next.name);
         return;
       }
-      createDraft(false);
+      createDraft();
     } catch (error) {
       reportError(error);
     }
@@ -508,7 +530,6 @@ export const useScriptStudio = (adapter: IScriptStudioAdapter, t?: TI18nGet) => 
     }
     isRenameOpen.value = false;
     name.value = nextName;
-    setMessage(translate('scriptStudio.newScript'));
   };
 
   const onClearLogs = async (): Promise<void> => {
@@ -545,7 +566,7 @@ export const useScriptStudio = (adapter: IScriptStudioAdapter, t?: TI18nGet) => 
         if (preferred) {
           await loadScript(preferred.name);
         } else if (adapter.isVmAvailable()) {
-          createDraft(false);
+          createDraft();
         }
       } catch (error) {
         reportError(error);
@@ -574,6 +595,7 @@ export const useScriptStudio = (adapter: IScriptStudioAdapter, t?: TI18nGet) => 
       clearTimeout(ranTimer);
       ranTimer = null;
     }
+    removeToasts();
     adapter.destroy?.();
   });
 
@@ -606,6 +628,7 @@ export const useScriptStudio = (adapter: IScriptStudioAdapter, t?: TI18nGet) => 
     errors,
     suggestions,
     argumentCompletions,
+    remoteEvents,
     metrics,
     maxScripts,
     hasDetails,

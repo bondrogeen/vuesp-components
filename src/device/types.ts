@@ -258,5 +258,3 @@ export interface IServiceSettingsProps {
     setLocale: (locale: string) => void;
   };
 }
-
-export type { II2cPins } from '@/helpers/i2c';

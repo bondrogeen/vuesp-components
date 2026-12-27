@@ -46,9 +46,20 @@ import type {
   Program,
   SourcePos,
   Stmt,
+  SubscribeStmt,
   VarSlot,
 } from './types';
-import { getConfiguredManifest, WAIT_MAX_MS, WAIT_UNIT_MS } from './types';
+import {
+  getConfiguredManifest,
+  getRemoteEvent,
+  getRemoteEvents,
+  isValidRemoteEventName,
+  MAX_EVENT_PARAMS,
+  MAX_PEER_ID,
+  VBC_VERSION,
+  WAIT_MAX_MS,
+  WAIT_UNIT_MS,
+} from './types';
 
 export const KIND_INT = 0;
 export const KIND_UINT = 1;
@@ -211,7 +222,7 @@ export class BytecodeCompiler {
 
     const header: BytecodeHeader = {
       magic: 'VBC1',
-      version: 1,
+      version: VBC_VERSION,
       flags: 0,
       headerSize: HEADER_SIZE,
       codeLength: this.code.length,
@@ -271,12 +282,20 @@ export class BytecodeCompiler {
         if (!ctx.topLevel) {
           throw new ScriptError('E_EVENT_SCOPE', 'on() is only allowed at top level', stmt.pos);
         }
-        if (ctx.events.has(stmt.event)) {
-          throw new ScriptError('E_DUPLICATE_EVENT', `duplicate handler for '${stmt.event}'`, stmt.pos);
-        }
         const event = this.findEvent(stmt.event);
         if (!event) {
           throw new ScriptError('E_UNKNOWN_EVENT', `unknown event '${stmt.event}'`, stmt.pos);
+        }
+        const remoteEvent = getRemoteEvent(this.manifest);
+        if (remoteEvent !== undefined && event.id === remoteEvent.id) {
+          throw new ScriptError(
+            'E_EVENT_SYNTAX',
+            `remote events now use subscribe(<peerId>, '${stmt.event}', (args...) => { ... })`,
+            stmt.pos,
+          );
+        }
+        if (ctx.events.has(stmt.event)) {
+          throw new ScriptError('E_DUPLICATE_EVENT', `duplicate handler for '${stmt.event}'`, stmt.pos);
         }
         const maxParams = Math.min(event.params, this.manifest.vars.e);
         if (stmt.params.length > maxParams) {
@@ -286,22 +305,55 @@ export class BytecodeCompiler {
             stmt.pos,
           );
         }
-        const paramNames = new Set<string>();
-        for (const param of stmt.params) {
-          if (paramNames.has(param.name)) {
-            throw new ScriptError('E_DUPLICATE_PARAM', `duplicate parameter '${param.name}'`, param.pos);
-          }
-          paramNames.add(param.name);
-          if (
-            param.name.startsWith('$') ||
-            RESERVED_HANDLER_PARAMS.has(param.name) ||
-            this.manifest.functions.some((fn) => fn.name === param.name) ||
-            this.manifest.events.some((item) => item.name === param.name)
-          ) {
-            throw new ScriptError('E_PARAM_NAME', `parameter name '${param.name}' is reserved`, param.pos);
-          }
-        }
+        this.validateHandlerParams(stmt);
         ctx.events.add(stmt.event);
+        for (const child of stmt.body) {
+          this.validateStmt(child, {
+            inLoop: false,
+            inHandler: true,
+            topLevel: false,
+            events: ctx.events,
+          });
+        }
+        return;
+      }
+      case 'subscribe': {
+        if (!ctx.topLevel) {
+          throw new ScriptError(
+            'E_SUBSCRIBE_SCOPE',
+            'subscribe() is only allowed at top level',
+            stmt.pos,
+          );
+        }
+        if (
+          !Number.isSafeInteger(stmt.peerId) ||
+          stmt.peerId < 1 ||
+          stmt.peerId > MAX_PEER_ID
+        ) {
+          throw new ScriptError(
+            'E_SUBSCRIBE_PEER',
+            `subscribe() peer id must be a decimal number in 1..${MAX_PEER_ID}`,
+            stmt.pos,
+          );
+        }
+        if (!isValidRemoteEventName(stmt.event)) {
+          throw new ScriptError(
+            'E_REMOTE_NAME',
+            'remote event name must be 1..16 lowercase characters matching [a-z_][a-z0-9_-]*',
+            stmt.pos,
+          );
+        }
+        const key = `${stmt.peerId}:${stmt.event}`;
+        if (ctx.events.has(key)) {
+          throw new ScriptError(
+            'E_DUPLICATE_EVENT',
+            `duplicate handler for peer ${stmt.peerId} event '${stmt.event}'`,
+            stmt.pos,
+          );
+        }
+        this.validateSubscribeArity(stmt);
+        this.validateHandlerParams(stmt);
+        ctx.events.add(key);
         for (const child of stmt.body) {
           this.validateStmt(child, {
             inLoop: false,
@@ -369,6 +421,68 @@ export class BytecodeCompiler {
           throw new ScriptError('E_LOOP_SCOPE', 'continue is only allowed in a loop', stmt.pos);
         }
         return;
+    }
+  }
+
+  private validateSubscribeArity(stmt: SubscribeStmt): void {
+    const limit = Math.min(
+      MAX_EVENT_PARAMS,
+      this.manifest.maxEventParams ?? MAX_EVENT_PARAMS,
+      this.manifest.vars.e,
+    );
+    const remoteEvent = getRemoteEvent(this.manifest);
+    const localEvent = this.findEvent(stmt.event);
+    if (
+      localEvent !== undefined &&
+      localEvent.dynamicArgs !== true &&
+      (remoteEvent === undefined || localEvent.id !== remoteEvent.id)
+    ) {
+      const expected = localEvent.params;
+      if (expected > limit || stmt.params.length !== expected) {
+        throw new ScriptError(
+          'E_EVENT_ARITY',
+          `event '${stmt.event}' expects exactly ${expected} parameters`,
+          stmt.pos,
+        );
+      }
+      return;
+    }
+    const cache = getRemoteEvents();
+    if (Object.prototype.hasOwnProperty.call(cache, stmt.event)) {
+      const expected = cache[stmt.event]?.length ?? 0;
+      if (expected > limit || stmt.params.length !== expected) {
+        throw new ScriptError(
+          'E_EVENT_ARITY',
+          `remote event '${stmt.event}' expects exactly ${expected} parameters`,
+          stmt.pos,
+        );
+      }
+      return;
+    }
+    if (stmt.params.length > limit) {
+      throw new ScriptError(
+        'E_EVENT_ARITY',
+        `remote event '${stmt.event}' accepts 0..${limit} parameters, got ${stmt.params.length}`,
+        stmt.pos,
+      );
+    }
+  }
+
+  private validateHandlerParams(stmt: OnStmt | SubscribeStmt): void {
+    const paramNames = new Set<string>();
+    for (const param of stmt.params) {
+      if (paramNames.has(param.name)) {
+        throw new ScriptError('E_DUPLICATE_PARAM', `duplicate parameter '${param.name}'`, param.pos);
+      }
+      paramNames.add(param.name);
+      if (
+        param.name.startsWith('$') ||
+        RESERVED_HANDLER_PARAMS.has(param.name) ||
+        this.manifest.functions.some((fn) => fn.name === param.name) ||
+        this.manifest.events.some((item) => item.name === param.name)
+      ) {
+        throw new ScriptError('E_PARAM_NAME', `parameter name '${param.name}' is reserved`, param.pos);
+      }
     }
   }
 
@@ -484,6 +598,13 @@ export class BytecodeCompiler {
 
   private validateCall(call: CallExpr, usedAsExpression: boolean): void {
     if (!BUILTIN_NAMES.has(call.name)) {
+      if (call.name === 'subscribe') {
+        throw new ScriptError(
+          'E_SUBSCRIBE_SYNTAX',
+          "manual subscribe() calls are not allowed; use subscribe(<peerId>, 'event', (args...) => { ... });",
+          call.pos,
+        );
+      }
       const fn = this.findFunction(call.name);
       if (!fn) {
         throw new ScriptError('E_UNKNOWN_FUNCTION', `unknown function '${call.name}'`, call.pos);
@@ -690,12 +811,38 @@ export class BytecodeCompiler {
   // Code generation
 
   private genProgram(program: Program): void {
-    const handlers = program.body.filter((stmt): stmt is OnStmt => stmt.kind === 'on');
+    const handlers = program.body.filter(
+      (stmt): stmt is OnStmt | SubscribeStmt =>
+        stmt.kind === 'on' || stmt.kind === 'subscribe',
+    );
     const main = program.body.filter((stmt) => stmt.kind !== 'on');
     for (const stmt of main) this.genStmt(stmt);
     this.emitOp('HALT');
 
+    const remoteEvent = getRemoteEvent(this.manifest);
     for (const handler of handlers) {
+      if (handler.kind === 'subscribe') {
+        if (!remoteEvent) {
+          throw new ScriptError(
+            'E_UNKNOWN_EVENT',
+            `manifest does not declare a remote event`,
+            handler.pos,
+          );
+        }
+        const start = this.code.length;
+        for (const stmt of handler.body) this.genStmt(stmt);
+        this.emitOp('RETURN');
+        const end = this.code.length;
+        this.blocks.push({ kind: BLOCK_HANDLER, start, middle: 0, end });
+        this.handlers.push({
+          eventId: remoteEvent.id,
+          nameConst: this.constants.addName(handler.event),
+          entry: start,
+          end,
+          peerId: handler.peerId,
+        });
+        continue;
+      }
       const event = this.findEvent(handler.event);
       if (!event) {
         throw new ScriptError('E_UNKNOWN_EVENT', `unknown event '${handler.event}'`, handler.pos);
@@ -710,8 +857,29 @@ export class BytecodeCompiler {
         nameConst: this.constants.addName(handler.event),
         entry: start,
         end,
+        peerId: 0,
       });
     }
+  }
+
+  private genSubscribeCall(stmt: SubscribeStmt): void {
+    const fn = this.findFunction('subscribe');
+    if (!fn) {
+      throw new ScriptError(
+        'E_UNKNOWN_FUNCTION',
+        "function 'subscribe' is not in the capability manifest",
+        stmt.pos,
+      );
+    }
+    this.genNumber({
+      kind: 'number',
+      value: stmt.peerId,
+      isFloat: false,
+      pos: stmt.pos,
+    });
+    this.emitOp('PUSH_STR', this.constants.addString(stmt.event));
+    this.emitDynamic('CALL_EXT', [fn.id, 2], 2, fn.ret === 'none' ? 0 : 1);
+    if (fn.ret !== 'none') this.emitOp('POP');
   }
 
   private genStmt(stmt: Stmt): void {
@@ -749,6 +917,9 @@ export class BytecodeCompiler {
       case 'on':
         // Handlers are compiled after the main program.
         return;
+      case 'subscribe':
+        this.genSubscribeCall(stmt);
+        break;
     }
     if (this.stackDepth !== 0) {
       throw new ScriptError('E_STACK_LEAK', `statement left ${this.stackDepth} values on the stack`, stmt.pos);

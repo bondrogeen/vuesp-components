@@ -1,10 +1,13 @@
-// VBC1 container reader/writer and CRC32.
+// VBC2 container reader/writer and CRC32.
 // The container is intentionally small and allocation-light so the C++ reader
 // can mirror these structures without a schema library.
 
+import { VBC_VERSION } from './types';
+
 export const CONTAINER_MAGIC = 'VBC1';
-export const CONTAINER_VERSION = 1;
+export const CONTAINER_VERSION = VBC_VERSION;
 export const HEADER_SIZE = 28;
+export const HANDLER_ENTRY_SIZE = 11;
 
 export const CONST_INT32 = 1;
 export const CONST_UINT32 = 2;
@@ -36,6 +39,7 @@ export interface HandlerEntry {
   readonly nameConst: number;
   readonly entry: number;
   readonly end: number;
+  readonly peerId: number;
 }
 
 export interface BytecodeHeader {
@@ -176,6 +180,7 @@ export function writeContainer(container: BytecodeContainer): Uint8Array {
     writeU16(bytes, handler.nameConst);
     writeU16(bytes, handler.entry);
     writeU16(bytes, handler.end);
+    writeU32(bytes, handler.peerId ?? 0);
   }
 
   const result = new Uint8Array(bytes);
@@ -266,13 +271,16 @@ export function readContainer(bytes: Uint8Array): BytecodeContainer {
 
   const handlers: HandlerEntry[] = [];
   for (let i = 0; i < handlerCount; i++) {
-    if (offset + 7 > bytes.length) throw new ContainerError('E_BOUNDS', 'handler table is truncated');
+    if (offset + HANDLER_ENTRY_SIZE > bytes.length) {
+      throw new ContainerError('E_BOUNDS', 'handler table is truncated');
+    }
     const eventId = bytes[offset];
     const nameConst = readU16(bytes, offset + 1);
     const entry = readU16(bytes, offset + 3);
     const end = readU16(bytes, offset + 5);
-    offset += 7;
-    handlers.push({ eventId, nameConst, entry, end });
+    const peerId = readU32(bytes, offset + 7);
+    offset += HANDLER_ENTRY_SIZE;
+    handlers.push({ eventId, nameConst, entry, end, peerId });
   }
 
   if (offset !== bytes.length) {

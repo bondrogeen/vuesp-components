@@ -1,6 +1,6 @@
 import type { Ref } from 'vue';
 import type { TI18nGet } from '@/plugins/i18n/types';
-import type { CapabilityManifest, CompileError, IArgumentCompletion } from '@/script/core';
+import type { CapabilityManifest, CompileError, IArgumentCompletion, TRemoteEvents } from '@/script/core';
 
 export interface ISuggestion {
   label: string;
@@ -207,6 +207,7 @@ export interface IScriptStudioAdapter {
   getErrors(): readonly CompileError[];
   getSuggestions(): readonly ISuggestion[];
   getArgumentCompletions(): readonly IArgumentCompletion[];
+  getRemoteEvents?(): TRemoteEvents;
   getStackMax(): number | null;
   getByteCount(): number;
   getMetrics(): IRuntimeMetric[];

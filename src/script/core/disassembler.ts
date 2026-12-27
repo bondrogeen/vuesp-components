@@ -143,7 +143,7 @@ export function disassemble(input: BytecodeContainer | Uint8Array): string {
     lines.push('; handlers');
     for (const handler of container.handlers) {
       lines.push(
-        `; event=${handler.eventId} name=${formatConstant(container, handler.nameConst)} entry=${handler.entry.toString(16)} end=${handler.end.toString(16)}`,
+        `; event=${handler.eventId} peer=${handler.peerId} name=${formatConstant(container, handler.nameConst)} entry=${handler.entry.toString(16)} end=${handler.end.toString(16)}`,
       );
     }
   }

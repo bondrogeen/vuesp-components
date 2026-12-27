@@ -34,10 +34,18 @@ import type {
   VarSlot,
   OnParam,
 } from './types';
-import { decodeVar, getConfiguredManifest, getEventArgNames } from './types';
+import {
+  decodeVar,
+  getConfiguredManifest,
+  getEventArgNames,
+  getRemoteEvent,
+  getRemoteEvents,
+} from './types';
+import type { TRemoteEvents } from './types';
 
 export interface DecompileOptions {
   readonly manifest?: CapabilityManifest;
+  readonly eventArgNames?: TRemoteEvents;
 }
 
 export interface DecompileResult {
@@ -115,13 +123,19 @@ function operandSize(name: string): number {
 class Decompiler {
   private readonly container: BytecodeContainer;
   private readonly manifest: CapabilityManifest;
+  private readonly eventArgNames: TRemoteEvents | undefined;
   private readonly blocksByStart = new Map<number, BlockEntry[]>();
   private readonly sortedBlocks: BlockEntry[];
   private handlerArgNames: string[] | null = null;
 
-  constructor(container: BytecodeContainer, manifest: CapabilityManifest) {
+  constructor(
+    container: BytecodeContainer,
+    manifest: CapabilityManifest,
+    eventArgNames?: TRemoteEvents,
+  ) {
     this.container = container;
     this.manifest = manifest;
+    this.eventArgNames = eventArgNames;
     this.sortedBlocks = [...container.blocks].sort((a, b) => a.start - b.start || a.end - b.end);
     for (const block of this.sortedBlocks) {
       const list = this.blocksByStart.get(block.start) ?? [];
@@ -134,11 +148,19 @@ class Decompiler {
     const handlerEntries = this.container.handlers.map((handler) => handler.entry);
     const mainEnd = handlerEntries.length > 0 ? Math.min(...handlerEntries) : this.container.code.length;
     const main = this.decompileStatements(0, mainEnd);
-    const handlers: Stmt[] = [];
+    const remoteEvent = getRemoteEvent(this.manifest);
+    const handlerStatements: Stmt[] = [];
+
     for (const handler of this.container.handlers) {
       const end = handler.end > handler.entry ? handler.end - 1 : handler.entry;
       const event = constantAsString(this.container, handler.nameConst);
-      const argNames = [...getEventArgNames(event)];
+      const isRemote = remoteEvent !== undefined && handler.eventId === remoteEvent.id;
+      let argNames: string[];
+      if (isRemote) {
+        argNames = this.remoteHandlerParamNames(event);
+      } else {
+        argNames = this.localHandlerParamNames(event);
+      }
       this.handlerArgNames = argNames;
       const body = [...this.decompileStatements(handler.entry, end)];
       while (body.length > 0 && body[body.length - 1].kind === 'return') body.pop();
@@ -147,15 +169,155 @@ class Decompiler {
         pos: this.pos(handler.entry),
       }));
       this.handlerArgNames = null;
-      handlers.push({
-        kind: 'on',
-        event,
-        params,
-        body,
-        pos: this.pos(handler.entry),
-      });
+      const pos = this.pos(handler.entry);
+      if (isRemote) {
+        handlerStatements.push({
+          kind: 'subscribe',
+          peerId: handler.peerId,
+          event,
+          params,
+          body,
+          pos,
+        });
+      } else {
+        handlerStatements.push({
+          kind: 'on',
+          event,
+          params,
+          body,
+          pos,
+        });
+      }
     }
-    return { body: [...main, ...handlers] };
+
+    const pendingByKey = new Map<string, number>();
+    handlerStatements.forEach((stmt, index) => {
+      if (stmt.kind !== 'subscribe') return;
+      const key = `${stmt.peerId}:${stmt.event}`;
+      if (!pendingByKey.has(key)) pendingByKey.set(key, index);
+    });
+
+    const matchedIndex = new Map<Stmt, number>();
+    const matchedHandlers = new Set<number>();
+    const transformedMain: Stmt[] = [];
+    for (const stmt of main) {
+      if (stmt.kind === 'expr') {
+        const call = this.subscribeCallArgs(stmt.expr);
+        if (call) {
+          const key = `${call.peerId}:${call.event}`;
+          const index = pendingByKey.get(key);
+          if (index !== undefined && !matchedHandlers.has(index)) {
+            matchedHandlers.add(index);
+            const subscribeStmt = handlerStatements[index];
+            transformedMain.push(subscribeStmt);
+            matchedIndex.set(subscribeStmt, index);
+            continue;
+          }
+          continue;
+        }
+      }
+      transformedMain.push(stmt);
+    }
+
+    const result: Stmt[] = [];
+    let cursor = 0;
+    const flushUntil = (limit: number): void => {
+      while (cursor < limit) {
+        if (!matchedHandlers.has(cursor)) result.push(handlerStatements[cursor]);
+        cursor++;
+      }
+    };
+    for (const stmt of transformedMain) {
+      const index = matchedIndex.get(stmt);
+      if (index === undefined) {
+        result.push(stmt);
+        continue;
+      }
+      flushUntil(index);
+      if (cursor <= index) cursor = index + 1;
+      result.push(stmt);
+    }
+    flushUntil(handlerStatements.length);
+    return { body: result };
+  }
+
+  private subscribeCallArgs(expr: Expr): { readonly peerId: number; readonly event: string } | null {
+    if (expr.kind !== 'call' || expr.name !== 'subscribe') return null;
+    const [peer, event] = expr.args;
+    const peerId = this.literalNumber(peer);
+    if (peerId === null) return null;
+    const eventName = this.literalString(event);
+    if (eventName === null) return null;
+    return { peerId, event: eventName };
+  }
+
+  private literalNumber(expr: Expr | undefined): number | null {
+    if (!expr) return null;
+    if (expr.kind === 'number') {
+      return expr.isFloat || !Number.isInteger(expr.value) ? null : expr.value;
+    }
+    if (expr.kind === 'constant') {
+      const spec = this.manifest.constants?.find((item) => item.name === expr.name);
+      if (spec && spec.type !== 'float' && spec.type !== 'string' && spec.type !== 'bool') {
+        const value = Number(spec.value);
+        return Number.isInteger(value) ? value : null;
+      }
+    }
+    return null;
+  }
+
+  private literalString(expr: Expr | undefined): string | null {
+    if (!expr) return null;
+    if (expr.kind === 'string') return expr.value;
+    if (expr.kind === 'constant') {
+      const spec = this.manifest.constants?.find((item) => item.name === expr.name);
+      if (spec?.type === 'string') return String(spec.value);
+    }
+    return null;
+  }
+
+  private localHandlerParamNames(name: string): string[] {
+    const configured = getEventArgNames(name);
+    const local = this.manifest.events.find(
+      (event) => event.name === name && event.dynamicArgs !== true,
+    );
+    const names = configured.length > 0 ? [...configured] : [...(local?.args ?? [])];
+    const count = local?.params ?? names.length;
+    return this.padParamNames(names, count);
+  }
+
+  private localEventParamNames(name: string): string[] {
+    const local = this.manifest.events.find(
+      (event) => event.name === name && event.dynamicArgs !== true,
+    );
+    if (!local) return [];
+    const configured = getEventArgNames(name);
+    const names = configured.length > 0 ? [...configured] : [...(local.args ?? [])];
+    return this.padParamNames(names, local.params);
+  }
+
+  private padParamNames(names: string[], count: number): string[] {
+    const result = names.slice(0, count);
+    while (result.length < count) {
+      const next = result.length;
+      let candidate = `param${next}`;
+      let suffix = 1;
+      while (result.includes(candidate)) candidate = `param${next}_${suffix++}`;
+      result.push(candidate);
+    }
+    return result;
+  }
+
+  private remoteHandlerParamNames(name: string): string[] {
+    const local = this.localEventParamNames(name);
+    if (local.length > 0 || this.manifest.events.some(
+      (event) => event.name === name && event.dynamicArgs !== true,
+    )) {
+      return local;
+    }
+    const override = this.eventArgNames?.[name];
+    if (override) return [...override];
+    return [];
   }
 
   private decompileStatements(start: number, end: number, loop?: LoopContext): Stmt[] {
@@ -848,7 +1010,11 @@ export function decompile(
 ): DecompileResult {
   try {
     const container = input instanceof Uint8Array ? readContainer(input) : input;
-    const decompiler = new Decompiler(container, options.manifest ?? getConfiguredManifest());
+    const decompiler = new Decompiler(
+      container,
+      options.manifest ?? getConfiguredManifest(),
+      { ...getRemoteEvents(), ...(options.eventArgNames ?? {}) },
+    );
     const program = decompiler.decompileProgram();
     return {
       ok: true,

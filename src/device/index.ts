@@ -19,7 +19,6 @@ export type {
   IFileEntry,
   IGpioInput,
   II2c,
-  II2cPins,
   IPort,
   IScanResult,
   ISerialPort,

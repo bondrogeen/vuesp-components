@@ -211,6 +211,7 @@ export type Stmt =
   | IfStmt
   | WhileStmt
   | OnStmt
+  | SubscribeStmt
   | ReturnStmt
   | BreakStmt
   | ContinueStmt;
@@ -243,18 +244,23 @@ export interface WhileStmt {
   readonly pos: SourcePos;
 }
 
+export type TRemoteEvents = Readonly<Record<string, readonly string[]>>;
+
 let configuredEventArgNames: Readonly<Record<string, readonly string[]>> = {};
+let configuredRemoteEvents: TRemoteEvents = {};
 let configuredManifest: CapabilityManifest | null = null;
 
 export interface IScriptCoreConfig {
   readonly manifest: CapabilityManifest;
   readonly eventArgNames?: Readonly<Record<string, readonly string[]>>;
+  readonly remoteEvents?: TRemoteEvents;
 }
 
 /** The host supplies the device-specific manifest once per connection. */
 export const configureScriptCore = (config: IScriptCoreConfig): void => {
   configuredManifest = config.manifest;
   configuredEventArgNames = config.eventArgNames ?? {};
+  configuredRemoteEvents = config.remoteEvents ?? {};
 };
 
 export const getConfiguredManifest = (): CapabilityManifest => {
@@ -265,6 +271,8 @@ export const getConfiguredManifest = (): CapabilityManifest => {
 export const getEventArgNames = (name: string): readonly string[] =>
   configuredEventArgNames[name] ?? [];
 
+export const getRemoteEvents = (): TRemoteEvents => configuredRemoteEvents;
+
 export interface OnParam {
   readonly name: string;
   readonly pos: SourcePos;
@@ -272,6 +280,15 @@ export interface OnParam {
 
 export interface OnStmt {
   readonly kind: 'on';
+  readonly event: string;
+  readonly params: readonly OnParam[];
+  readonly body: readonly Stmt[];
+  readonly pos: SourcePos;
+}
+
+export interface SubscribeStmt {
+  readonly kind: 'subscribe';
+  readonly peerId: number;
   readonly event: string;
   readonly params: readonly OnParam[];
   readonly body: readonly Stmt[];
@@ -340,7 +357,27 @@ export interface EventSpec {
   readonly name: string;
   readonly params: number;
   readonly args?: readonly string[];
+  readonly dynamicArgs?: boolean;
 }
+
+export const REMOTE_EVENT_NAME = 'remote';
+export const MAX_EVENT_PARAMS = 4;
+export const MAX_PEER_ID = 0xfffffffe;
+export const VBC_VERSION = 2;
+const REMOTE_EVENT_NAME_RE = /^[a-z_][a-z0-9_-]{0,15}$/;
+
+export const isValidRemoteEventName = (name: string): boolean =>
+  name.length > 0 && name.length <= 16 && REMOTE_EVENT_NAME_RE.test(name);
+
+/** The dynamic event declaration used for remote handlers. */
+export const getRemoteEvent = (manifest: CapabilityManifest): EventSpec | undefined => {
+  const flagged = manifest.events.find((event) => event.dynamicArgs === true);
+  if (flagged) return flagged;
+  // Older manifests did not carry dynamicArgs; fall back to the well-known name.
+  return manifest.events.find(
+    (event) => event.name === REMOTE_EVENT_NAME && event.dynamicArgs !== false,
+  );
+};
 
 export interface DataVarSpec {
   readonly name: string;
@@ -393,6 +430,7 @@ export interface CapabilityManifest {
   readonly vars: VarCounts;
   readonly maxStringLen: number;
   readonly maxArrayLen: number;
+  readonly maxEventParams?: number;
   readonly functions: readonly FunctionSpec[];
   readonly events: readonly EventSpec[];
   readonly dataVars?: readonly DataVarSpec[];
