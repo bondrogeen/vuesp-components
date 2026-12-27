@@ -26,7 +26,7 @@ import type {
   IGpioPortListRow,
   TGpioListRow,
 } from './gpio/types';
-import { GPIO_MODES, getModeLabel, getPortRole, hasPortSettings } from './gpio/helpers';
+import { GPIO_INTERRUPT_CHANGE, GPIO_MODES, getModeLabel, getPortRole, hasPortSettings } from './gpio/helpers';
 import {
   PORT_ROLES,
   getOwnerLabel,
@@ -354,7 +354,8 @@ const onMode = (port: IPort, value: number) => {
   updatePort(port, buildPortModePatch(port, value));
 };
 
-const onInterrupt = (port: IPort, value: number) => updatePort(port, { interrupt: value });
+const onInterrupt = (port: IPort, value: number) =>
+  updatePort(port, value === GPIO_INTERRUPT_CHANGE ? { interrupt: value } : { interrupt: value, isButton: 0 });
 
 const onIsButton = (port: IPort, value: boolean) => updatePort(port, { isButton: value ? 1 : 0 });
 const onDebounce = (port: IPort, value: boolean) => updatePort(port, { debounce: value ? 1 : 0 });
@@ -370,13 +371,23 @@ const onSave = () => {
 
   flushPendingValue();
 
-  const base = ports.value[0];
-  send('PORT', {
-    ...(base ?? { gpio: 0 }),
-    command: CMD.SAVE,
-  });
+  const doSave = () => {
+    const base = ports.value[0];
+    send('PORT', {
+      ...(base ?? { gpio: 0 }),
+      command: CMD.SAVE,
+    });
+    isDirty.value = false;
+  };
 
-  isDirty.value = false;
+  if (context.gpioRebootsOnSave) {
+    // The device reboots itself after a durable save; confirm first, no
+    // separate REBOOT command is sent afterwards.
+    onDialog({ value: true, message: t('dialog.doRestart'), callback: doSave });
+    return;
+  }
+
+  doSave();
   onSureReboot();
 };
 

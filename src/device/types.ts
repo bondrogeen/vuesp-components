@@ -221,6 +221,7 @@ export interface IDeviceServiceContext {
   onMessages?: (listener: (key: string, data?: unknown) => void) => () => void;
   onDialog?: (request: IDeviceDialogRequest) => void;
   onRestore?: (path: string) => Promise<unknown>;
+  gpioRebootsOnSave?: boolean;
 }
 
 export interface IGpioInput {

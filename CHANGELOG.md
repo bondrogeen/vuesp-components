@@ -35,8 +35,17 @@
 
 ## 7.1.2 — 2026-12-27
 
+### Added
+
+- `ServiceGPIO`: new `gpioRebootsOnSave` context flag asks for confirmation
+  before saving and skips the separate `REBOOT` command, because the device
+  reboots itself after a durable port save.
+
 ### Changed
 
+- `GpioPortSettings`: the debounce toggle is shown only for `CHANGE`
+  interrupt inputs.
+- `ServiceGPIO`: switching the interrupt away from `CHANGE` resets `isButton`.
 - `ScriptStudioPage`: removed the layout-shifting `VAlert`; studio notifications
   now use the global toast host (`useToast`) with auto-dismiss (2500 ms info,
   6000 ms error) and are cleaned up on `clearMessage()` and unmount.

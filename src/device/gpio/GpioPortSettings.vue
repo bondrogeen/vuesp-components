@@ -14,7 +14,6 @@ import type {
 import {
   GPIO_INTERRUPTS,
   GPIO_INTERRUPT_CHANGE,
-  GPIO_INTERRUPT_OFF,
   getAvailableModes,
   getInterruptLabel,
   getModeDescriptionKey,
@@ -47,7 +46,7 @@ const modeDescription = computed(() => {
 });
 const interruptLabel = computed(() => getInterruptLabel(port));
 const showButton = computed(() => isInputPort(port) && port.interrupt === GPIO_INTERRUPT_CHANGE);
-const showDebounce = computed(() => isInputPort(port) && port.interrupt !== GPIO_INTERRUPT_OFF);
+const showDebounce = showButton;
 
 const onMode = (item: IListItem<number>) => emit('mode', port, item.value);
 const onInterrupt = (item: IGpioInterrupt) => emit('interrupt', port, item.value);
