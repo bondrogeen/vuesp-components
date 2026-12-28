@@ -478,7 +478,7 @@ export class BytecodeCompiler {
   }
 
   private validateAssignmentType(target: LValue, value: Expr): void {
-    if (value.kind !== 'call' || value.name !== 'udpData' || value.args.length !== 1) return;
+    if (value.kind !== 'call' || value.name !== 'getData' || value.args.length !== 1) return;
     const arg = value.args[0];
     if (!arg || arg.kind !== 'constant') return;
     const constant = this.findConstant(arg.name);
