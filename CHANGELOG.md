@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.1.4 — 2026-12-28
+
+- Compiler `validateAssignmentType` now type-checks `getData` (renamed from `udpData`).
+
 ## 7.1.3 — 2026-12-28
 
 ### Breaking
