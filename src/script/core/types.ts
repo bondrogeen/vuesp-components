@@ -363,7 +363,7 @@ export interface EventSpec {
 export const REMOTE_EVENT_NAME = 'remote';
 export const MAX_EVENT_PARAMS = 4;
 export const MAX_PEER_ID = 0xfffffffe;
-export const VBC_VERSION = 2;
+export const VBC_VERSION = 3;
 const REMOTE_EVENT_NAME_RE = /^[a-z_][a-z0-9_-]{0,15}$/;
 
 export const isValidRemoteEventName = (name: string): boolean =>

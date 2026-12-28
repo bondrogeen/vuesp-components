@@ -13,6 +13,7 @@ import {
   CONST_ARRAY,
   CONST_NAME,
   CONST_STRING,
+  CONTAINER_MAGIC,
   ContainerError,
   HEADER_SIZE,
   writeContainer,
@@ -68,7 +69,6 @@ export const KIND_STRING = 3;
 
 export interface CompileOptions {
   readonly manifest?: CapabilityManifest;
-  readonly includeSourceMap?: boolean;
 }
 
 interface Fixup {
@@ -99,14 +99,6 @@ const RESERVED_HANDLER_PARAMS = new Set([
   'if', 'else', 'while', 'on', 'return', 'break', 'continue', 'true', 'false',
 ]);
 const MAX_LITERAL_STRING = 255;
-
-function djb2(text: string): number {
-  let hash = 5381;
-  for (let i = 0; i < text.length; i++) {
-    hash = ((hash << 5) + hash + text.charCodeAt(i)) >>> 0;
-  }
-  return hash >>> 0;
-}
 
 function operandSize(name: string): number {
   if (name === 'i8' || name === 'u8' || name === 'var8' || name === 'kind8' || name === 'argc8' || name === 'func8' || name === 'event8') {
@@ -197,7 +189,7 @@ export class BytecodeCompiler {
     this.warnings = warnings;
   }
 
-  compile(program: Program, canonicalSource: string): BuildResult {
+  compile(program: Program): BuildResult {
     this.validateProgram(program);
     this.genProgram(program);
     this.patchFixups();
@@ -221,7 +213,7 @@ export class BytecodeCompiler {
     }
 
     const header: BytecodeHeader = {
-      magic: 'VBC1',
+      magic: CONTAINER_MAGIC,
       version: VBC_VERSION,
       flags: 0,
       headerSize: HEADER_SIZE,
@@ -231,7 +223,6 @@ export class BytecodeCompiler {
       handlerCount: this.handlers.length,
       entryOffset: 0,
       stackMax: this.stackMax,
-      sourceHash: djb2(canonicalSource),
       crc32: 0,
     };
     const container: BytecodeContainer = {
@@ -1400,7 +1391,7 @@ export function compile(source: string, options: CompileOptions = {}): CompileRe
     const program = parse(source);
     const canonical = printProgram(program);
     const compiler = new BytecodeCompiler(options.manifest ?? getConfiguredManifest(), warnings);
-    const result = compiler.compile(program, canonical);
+    const result = compiler.compile(program);
     return {
       ok: true,
       errors: [],

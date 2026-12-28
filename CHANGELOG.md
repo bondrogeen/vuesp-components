@@ -1,5 +1,17 @@
 # Changelog
 
+## 7.1.3 — 2026-12-28
+
+### Breaking
+
+- Bytecode container switched to VBC3: magic `VBC3`, `version = 3`, 24-byte
+  header (`magic`, `version`, `flags`, `header_size`, sizes/counts, `stack_max`,
+  `crc32` at offset 20). The `source_hash` field is removed.
+- Old VBC1 and VBC2 containers are no longer read; containers with an
+  unsupported magic or version are rejected.
+- Removed the dead `CompileOptions.includeSourceMap` option and the djb2 hash
+  helper. The decompiler is kept for tests and inspection.
+
 ## 7.2.1 — 2026-12-27
 
 ### Breaking

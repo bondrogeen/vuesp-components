@@ -1,12 +1,12 @@
-// VBC2 container reader/writer and CRC32.
+// VBC3 container reader/writer and CRC32.
 // The container is intentionally small and allocation-light so the C++ reader
 // can mirror these structures without a schema library.
 
 import { VBC_VERSION } from './types';
 
-export const CONTAINER_MAGIC = 'VBC1';
+export const CONTAINER_MAGIC = 'VBC3';
 export const CONTAINER_VERSION = VBC_VERSION;
-export const HEADER_SIZE = 28;
+export const HEADER_SIZE = 24;
 export const HANDLER_ENTRY_SIZE = 11;
 
 export const CONST_INT32 = 1;
@@ -53,7 +53,6 @@ export interface BytecodeHeader {
   readonly handlerCount: number;
   readonly entryOffset: number;
   readonly stackMax: number;
-  readonly sourceHash: number;
   readonly crc32: number;
 }
 
@@ -164,7 +163,6 @@ export function writeContainer(container: BytecodeContainer): Uint8Array {
   writeU16(bytes, container.handlers.length);
   writeU16(bytes, container.header.entryOffset);
   writeU16(bytes, container.header.stackMax);
-  writeU32(bytes, container.header.sourceHash);
   writeU32(bytes, 0); // CRC placeholder
 
   for (const byte of payload) bytes.push(byte);
@@ -185,10 +183,10 @@ export function writeContainer(container: BytecodeContainer): Uint8Array {
 
   const result = new Uint8Array(bytes);
   const crc = crc32(result);
-  result[24] = crc & 0xff;
-  result[25] = (crc >>> 8) & 0xff;
-  result[26] = (crc >>> 16) & 0xff;
-  result[27] = (crc >>> 24) & 0xff;
+  result[20] = crc & 0xff;
+  result[21] = (crc >>> 8) & 0xff;
+  result[22] = (crc >>> 16) & 0xff;
+  result[23] = (crc >>> 24) & 0xff;
   return result;
 }
 
@@ -215,14 +213,13 @@ export function readContainer(bytes: Uint8Array): BytecodeContainer {
   const handlerCount = readU16(bytes, 14);
   const entryOffset = readU16(bytes, 16);
   const stackMax = readU16(bytes, 18);
-  const sourceHash = readU32(bytes, 20);
-  const storedCrc = readU32(bytes, 24);
+  const storedCrc = readU32(bytes, 20);
 
   const copy = new Uint8Array(bytes);
-  copy[24] = 0;
-  copy[25] = 0;
-  copy[26] = 0;
-  copy[27] = 0;
+  copy[20] = 0;
+  copy[21] = 0;
+  copy[22] = 0;
+  copy[23] = 0;
   const actualCrc = crc32(copy);
   if (actualCrc !== storedCrc) {
     throw new ContainerError('E_CRC', `CRC mismatch 0x${storedCrc.toString(16)} != 0x${actualCrc.toString(16)}`);
@@ -299,7 +296,6 @@ export function readContainer(bytes: Uint8Array): BytecodeContainer {
       handlerCount,
       entryOffset,
       stackMax,
-      sourceHash,
       crc32: storedCrc,
     },
     constants,
